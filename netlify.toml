@@ -1,0 +1,24 @@
+# Netlify only builds the preview copies of this site. The real site,
+# blakecody.com, is served by GitHub Pages, which never charges for traffic.
+
+# Bandwidth guard: Netlify bills by the gigabyte on some plans, and video is
+# most of this site's weight. Every Netlify copy (previews and
+# blakecody.netlify.app) sends video requests to blakecody.com instead, so a
+# bot hammering a Netlify URL can't run up a bandwidth bill.
+# Trade-off: a brand-new video only plays on a preview once it is live.
+[[redirects]]
+  from = "/videos/mp4/*"
+  to = "https://blakecody.com/videos/mp4/:splat"
+  status = 302
+  force = true
+
+# Security headers for the Netlify copies. Previews are also kept out of
+# search results so they never compete with blakecody.com.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    X-Robots-Tag = "noindex"

@@ -2,5 +2,5 @@
   <rect width="64" height="64" rx="12" fill="#111318"/>
   <text x="30" y="33" text-anchor="middle" dominant-baseline="central"
         font-family="Geist, 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900"
-        font-size="40" fill="#F5F6F8">B<tspan fill="#4D6BFF">.</tspan></text>
+        font-size="40" fill="#F5F6F8">B<tspan fill="#3E5EFF">.</tspan></text>
 </svg>
