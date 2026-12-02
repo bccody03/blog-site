@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Security: only load scripts, fonts and data from the places listed here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dy74nRZtLmWUcK6dVWuu7aMvVBXCEHTimqn5+ONxyyE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="google-site-verification" content="78wRWfkuD40ttWyJG8xn1NzAaboZrx9AzcQqsijxHko" />
   <title>Videos | Blake Cody</title>
   <meta name="description" content="One minute, one honest thought. Short videos from Blake Cody on letting go, discipline and the stuff nobody posts about." />
   <link rel="canonical" href="https://blakecody.com/videos.html" />
   <link rel="alternate" type="application/rss+xml" title="Blake Cody on Substack" href="https://bccody.substack.com/feed" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&display=swap" />
-  <link rel="stylesheet" href="site.css?v=44" />
+  <link rel="stylesheet" href="site.css?v=50" />
   <!-- Motion: mark the page as script-enabled before first paint. If site.js never loads, undo it so nothing stays hidden. -->
   <script>(function(h){if(!("IntersectionObserver" in window))return;h.classList.add("js-motion");setTimeout(function(){if(!window.__motion)h.classList.remove("js-motion")},3000)})(document.documentElement)</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -32,8 +33,8 @@
   <meta name="twitter:description" content="One minute, one honest thought. Short videos from Blake Cody on letting go, discipline and the stuff nobody posts about." />
   <meta name="twitter:image" content="https://blakecody.com/og-image.jpg?v=2" />
 
-  <script src="videos-data.js?v=47" defer></script>
-  <script src="site.js?v=44" defer></script>
+  <script src="videos-data.js?v=50" defer></script>
+  <script src="site.js?v=50" defer></script>
   <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="page-dark on-dark">
@@ -100,6 +101,7 @@
       <nav aria-label="Footer">
         <a href="about.html">About</a>
         <a href="privacy.html">Privacy</a>
+        <a href="accessibility.html">Accessibility</a>
         <a href="https://apps.apple.com/us/app/my-jrnl-journal-habits/id6788176326" target="_blank" rel="noopener me" data-track="click-myjrnl-footer">My JRNL</a>
       </nav>
     </div>

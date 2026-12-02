@@ -108,6 +108,25 @@ function withUtm(url, campaign, content) {
   return url + sep + UTM + "&utm_campaign=" + campaign + (content ? "&utm_content=" + content : "");
 }
 
+/* Feed data arrives through third-party relays, so links and images are checked
+   before they reach the page: https only, and only from Substack's own hosts. */
+const LINK_HOSTS = /(^|\.)substack\.com$/i;
+const IMG_HOSTS = /(^|\.)(substackcdn\.com|substack\.com|substack-post-media\.s3\.amazonaws\.com)$/i;
+function safeUrl(u, hosts) {
+  try {
+    const url = new URL(String(u || ""), location.href);
+    return url.protocol === "https:" && hosts.test(url.hostname) ? url.href : "";
+  } catch (e) { return ""; }
+}
+function cleanPost(p) {
+  return Object.assign({}, p, {
+    link: safeUrl(p.link, LINK_HOSTS),
+    image: safeUrl(p.image, IMG_HOSTS),
+    content: "", // never render feed HTML; the excerpt comes from description below
+    description: p.description || p.content || "",
+  });
+}
+
 function escapeHtml(s) {
   return String(s || "")
     .replace(/&/g, "&amp;")
@@ -118,6 +137,11 @@ function escapeHtml(s) {
 }
 
 // Inline form errors (in place of alert() popups). Pass "" to clear.
+function honeypot(form) {
+  const f = form && form.querySelector('input[name="_gotcha"]');
+  return f ? f.value : "";
+}
+
 function showFormError(id, msg) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -331,7 +355,7 @@ if (chapterForm) {
         const res = await fetch(CONFIG.chapterWebhook, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ email, request: "Chapter 1 PDF", submittedAt: new Date().toISOString(), ...entryContext() }),
+          body: JSON.stringify({ _gotcha: honeypot(chapterForm), email, request: "Chapter 1 PDF", submittedAt: new Date().toISOString(), ...entryContext() }),
         });
         if (!res.ok) throw new Error("submit failed");
       } else {
@@ -442,6 +466,7 @@ if (reflectForm) {
     btn.textContent = "Sending…";
 
     const payload = {
+      _gotcha: honeypot(reflectForm),
       category: (reflectCatInput && reflectCatInput.value) || "Unspecified",
       message: document.getElementById("reflect-answer").value.trim(),
       name: document.getElementById("reflect-name").value.trim(),
@@ -489,6 +514,7 @@ if (inviteForm) {
     btn.disabled = true;
     btn.textContent = "Sending…";
     const payload = {
+      _gotcha: honeypot(inviteForm),
       _subject: "Speaking invitation from blakecody.com",
       category: "Speaking invitation",
       name: val("invite-name").trim(),
@@ -530,9 +556,10 @@ function fmtDate(dateStr) {
 }
 
 function excerpt(html, max = 180) {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html || "";
-  const text = (tmp.textContent || "").replace(/\s+/g, " ").trim();
+  // DOMParser builds an inert document: nothing in it loads or runs.
+  // Tags are dropped first, so only plain text (and entities like &amp;) is parsed.
+  const doc = new DOMParser().parseFromString(String(html || "").replace(/<[^>]*>?/g, " "), "text/html");
+  const text = (doc.body.textContent || "").replace(/\s+/g, " ").trim();
   return text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
 }
 
@@ -576,13 +603,13 @@ function defaultCover(escapedTitle) {
 
 // Build the HTML for a single post card.
 function postCard(p) {
-  const img = p.image || firstImage(p.content);
+  const img = escapeHtml(p.image || "");
   const title = escapeHtml(p.title);
   const thumb = img
     ? `<div class="post-thumb"><img src="${img}" alt="${title}" loading="lazy" width="480" height="320" /></div>`
     : defaultCover(title);
   const campaign = (els.list && els.list.getAttribute("data-campaign")) || "home-latest";
-  const href = withUtm(p.link, campaign, "card");
+  const href = p.link ? escapeHtml(withUtm(p.link, campaign, "card")) : escapeHtml(CONFIG.substackUrl);
   return `
       <a class="post${img ? " has-thumb" : ""}" href="${href}" target="_blank" rel="noopener">
         ${thumb}
@@ -878,7 +905,8 @@ async function init() {
     // Pages that ship with essays already in the HTML keep showing them while
     // (and if) the live feed loads, so there is no "Loading" flash and no empty page.
     if (!hasStaticPosts()) setState("Loading the latest…");
-    const { posts } = await loadFromSubstack(CONFIG.substackUrl);
+    const { posts: rawPosts } = await loadFromSubstack(CONFIG.substackUrl);
+    const posts = rawPosts.map(cleanPost).filter((p) => p.link);
     render(posts);
     linkStartCards(posts);
     showLatest(posts[0]);

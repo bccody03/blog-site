@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Security: only load scripts, fonts and data from the places listed here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dy74nRZtLmWUcK6dVWuu7aMvVBXCEHTimqn5+ONxyyE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <title>Accessibility | Blake Cody</title>
+  <meta name="description" content="How blakecody.com is built to work for everyone, and how to tell Blake if something doesn\'t." />
+  <link rel="canonical" href="https://blakecody.com/accessibility.html" />
+  <link rel="alternate" type="application/rss+xml" title="Blake Cody on Substack" href="https://bccody.substack.com/feed" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#111318" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Blake Cody" />
+  <meta property="og:title" content="Accessibility | Blake Cody" />
+  <meta property="og:description" content="How blakecody.com is built to work for everyone, and how to tell Blake if something doesn\'t." />
+  <meta property="og:url" content="https://blakecody.com/accessibility.html" />
+  <meta property="og:image" content="https://blakecody.com/og-image.jpg?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Blake Cody, I write about rebuilding, from the middle of it." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Accessibility | Blake Cody" />
+  <meta name="twitter:description" content="How blakecody.com is built to work for everyone, and how to tell Blake if something doesn\'t." />
+  <meta name="twitter:image" content="https://blakecody.com/og-image.jpg?v=2" />
+
+  <!-- If the tracking or the forms change, the dateModified below and the
+       "Last updated" line at the bottom of the page change too. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://blakecody.com/accessibility.html#webpage",
+        "url": "https://blakecody.com/accessibility.html",
+        "name": "Accessibility",
+        "dateModified": "2026-12-02",
+        "isPartOf": { "@id": "https://blakecody.com/#website" },
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://blakecody.com/accessibility.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blakecody.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Accessibility" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css?v=50" />
+  <script src="app.js?v=50" defer></script>
+  <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="plain">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top solid">
+    <nav aria-label="Main">
+      <a class="wordmark" href="/" aria-label="Blake Cody, home">Blake Cody<span>.</span></a>
+      <div class="links">
+        <a href="videos.html">Videos</a>
+        <a href="articles.html">Essays</a>
+        <a href="book.html">Book</a>
+        <a href="speaking.html">Speaking</a>
+        <a href="reflect.html">Contact</a>
+        <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="plain-main" id="main">
+    <div class="wrap wrap-reading">
+      <section class="archive privacy">
+        <h1 class="archive-title">Accessibility</h1>
+        <p class="archive-sub">I want everyone to be able to read, watch and get in touch here, including people who use a keyboard, a screen reader or zoom.</p>
+
+        <h2 id="what-ive-done">What I've done</h2>
+        <ul>
+          <li>The site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, and I test every page with automated accessibility checks.</li>
+          <li>Everything works with a keyboard, with a visible focus outline and a "Skip to content" link at the top of each page.</li>
+          <li>Images have text descriptions, and every form field has a label.</li>
+          <li>Text and buttons meet the contrast levels the guidelines set.</li>
+          <li>If your device is set to reduce motion, the site's animations switch off.</li>
+          <li>Every video has captions built into the picture.</li>
+        </ul>
+
+        <h2 id="known-gaps">Known gaps</h2>
+        <p>The videos don't have separate written transcripts yet. If you'd like one, ask and I'll send it.</p>
+
+        <div class="privacy-action" id="tell-me">
+          <h2>Something not working for you?</h2>
+          <p>Email me at <a href="mailto:bccody910@gmail.com">bccody910@gmail.com</a> and tell me which page and what got in the way. I read every message and will fix it or get you the content another way, usually within a few days.</p>
+        </div>
+
+        <p class="policy-updated">Last updated <time datetime="2026-12-02">2 December 2026</time>.</p>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <div class="wrap">
+        <span>© <span id="year">2026</span> Blake Cody · Michigan</span>
+        <nav aria-label="Footer">
+          <a href="about.html">About</a>
+          <a id="substack-link-footer" href="https://bccody.substack.com" target="_blank" rel="noopener me">Substack</a>
+          <a href="https://instagram.com/itsblakecody" target="_blank" rel="noopener me">Instagram</a>
+          <a href="https://www.linkedin.com/in/blake-cody-63a48a266/" target="_blank" rel="noopener me">LinkedIn</a>
+          <a href="https://apps.apple.com/us/app/my-jrnl-journal-habits/id6788176326" target="_blank" rel="noopener me">My JRNL</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="accessibility.html">Accessibility</a>
+        </nav>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
