@@ -266,23 +266,66 @@
     }).catch(function () { track("feed-error"); });
   }
 
-  /* Motion: each section fades in once, 0.3s. Only sections still below the screen are
-     hidden, and only by this script, so if it never runs everything is simply visible. */
-  (function () {
-    if (reduce || !("IntersectionObserver" in window)) return;
+  /* Motion. Everything here only starts hidden or grey if this script puts it there,
+     and only below the screen, so if it never runs the page is simply complete. */
+  function onArrive(els, prep, arrive) {
+    var waiting = [];
     var io = new IntersectionObserver(function (entries) {
       if (!entries.some(function (en) { return en.isIntersecting; })) return;
-      /* Show what arrived, plus anything a jump down the page skipped over. */
-      Array.prototype.forEach.call(d.querySelectorAll(".fade.wait"), function (el) {
-        if (el.getBoundingClientRect().top > window.innerHeight) return;
+      /* What arrived, plus anything a jump down the page skipped over. */
+      waiting = waiting.filter(function (el) {
+        if (el.getBoundingClientRect().top > window.innerHeight) return true;
         io.unobserve(el);
-        el.classList.remove("wait");
+        arrive(el);
+        return false;
       });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    Array.prototype.forEach.call(d.querySelectorAll(".fade"), function (el) {
+    }, { rootMargin: "0px 0px -12% 0px" });
+    Array.prototype.forEach.call(els, function (el) {
       if (el.getBoundingClientRect().top < window.innerHeight) return;
-      el.classList.add("wait");
+      prep(el);
+      waiting.push(el);
       io.observe(el);
     });
-  })();
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    /* Each section fades in once, 0.3s. */
+    onArrive(d.querySelectorAll(".fade"), function (el) { el.classList.add("wait"); }, function (el) { el.classList.remove("wait"); });
+    /* Its heading fills in from grey. */
+    onArrive(d.querySelectorAll(".fade h2"), function (h) { h.classList.add("fill"); }, function (h) {
+      h.classList.add("go");
+      setTimeout(function () { h.classList.remove("fill", "go"); }, 850);
+    });
+  }
+
+  /* Cursor light: a soft circle that trails the mouse. Mouse and trackpad only. */
+  function follow(area, target, on) {
+    var x = 0, y = 0, tx = 0, ty = 0, raf = 0, inside = false;
+    function aim(e) { var r = target.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; }
+    function step() {
+      x += (tx - x) * .16; y += (ty - y) * .16;
+      target.style.setProperty("--x", x.toFixed(1) + "px");
+      target.style.setProperty("--y", y.toFixed(1) + "px");
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .5 ? requestAnimationFrame(step) : 0;
+    }
+    area.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      aim(e);
+      if (!inside) { if (target.classList.contains("fill")) return; inside = true; x = tx; y = ty; target.classList.add(on); }
+      if (!raf) raf = requestAnimationFrame(step);
+    });
+    area.addEventListener("pointerleave", function () { inside = false; target.classList.remove(on); });
+  }
+  if (!reduce && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var photo = d.querySelector(".hero-photo");
+    if (photo) {
+      var lit = photo.cloneNode();
+      lit.className = "hero-photo hero-lit";
+      lit.alt = "";
+      lit.setAttribute("aria-hidden", "true");
+      photo.parentNode.appendChild(lit);
+      follow(d.querySelector(".hero"), lit, "on");
+    }
+    var aligned = d.querySelector(".book h2");
+    if (aligned) follow(aligned, aligned, "lit");
+  }
 })();

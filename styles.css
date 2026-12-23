@@ -1059,7 +1059,8 @@ h1, h2, h3, .archive-title, .built-title { font-weight: 800; letter-spacing: -0.
 
 /* Portraits: black and white on charcoal, like the Home hero */
 .about-portrait { background: radial-gradient(ellipse at 60% 30%, #5d6068 0%, #2b2e35 45%, #111318 88%); border-radius: 10px; }
-.about-portrait img { filter: grayscale(1) contrast(1.04) brightness(1.1); }
+.about-portrait img { filter: grayscale(1) contrast(1.04) brightness(1.1); transition: filter .3s ease; }
+@media (hover: hover) { .about-portrait:hover img { filter: grayscale(0) contrast(1.04) brightness(1.06); } }
 
 @media (max-width: 760px) { .plain-main { padding-top: 36px; }
 }
