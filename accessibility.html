@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Security: only load scripts, fonts and data from the places listed here. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dy74nRZtLmWUcK6dVWuu7aMvVBXCEHTimqn5+ONxyyE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <title>Accessibility | Blake Cody</title>
@@ -57,8 +57,10 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=50" />
-  <script src="app.js?v=50" defer></script>
+  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="shared.css?v=61" />
+  <script src="feed.js?v=61" defer></script>
+  <script src="app.js?v=61" defer></script>
   <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="plain">
@@ -72,8 +74,8 @@
         <a href="book.html">Book</a>
         <a href="speaking.html">Speaking</a>
         <a href="reflect.html">Contact</a>
-        <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
       </div>
+      <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
     </nav>
   </header>
 
@@ -104,6 +106,22 @@
         <p class="policy-updated">Last updated <time datetime="2026-12-02">2 December 2026</time>.</p>
       </section>
     </div>
+
+    <section class="news-band" id="subscribe" aria-labelledby="news-h">
+      <div class="news">
+        <h2 id="news-h">One honest essay every week. <span>For people who look fine and are still figuring it out.</span></h2>
+        <form class="news-form" action="https://bccody.substack.com/subscribe" method="get" target="_blank" rel="noopener" data-where="accessibility">
+          <label class="sr-only" for="news-email">Email address</label>
+          <input type="email" id="news-email" name="email" placeholder="Your email address" autocomplete="email" required />
+          <input type="hidden" name="utm_source" value="blakecody.com" />
+          <input type="hidden" name="utm_medium" value="referral" />
+          <input type="hidden" name="utm_campaign" value="subscribe" />
+          <input type="hidden" name="utm_content" value="accessibility" />
+          <button type="submit" class="btn">Subscribe</button>
+        </form>
+        <p class="fine">Free. You confirm on Substack and can unsubscribe any time.</p>
+      </div>
+    </section>
 
     <footer class="foot">
       <div class="wrap">

@@ -1,12 +1,8 @@
-/* Home + Videos behavior: video cards, lightbox player, filters, reveal, click counts. */
+/* Home + Videos behavior: video cards, lightbox player, filters, section fades, latest essays, click counts. */
 (function () {
   var d = document;
-  /* The <head> adds .js-motion early; this confirms the script really loaded (the head removes it otherwise). */
   var root = d.documentElement;
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var canReveal = "IntersectionObserver" in window;
-  if (canReveal) root.classList.add("js-motion");
-  function token(name, fallback) { var v = parseFloat(getComputedStyle(root).getPropertyValue(name)); return isNaN(v) ? fallback : v; }
   var $ = function (id) { return d.getElementById(id); };
   var esc = function (s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var V = (window.VIDEOS || []).map(function (v, i) { v.i = i; return v; });
@@ -22,7 +18,7 @@
   });
   d.addEventListener("submit", function (e) {
     var f = e.target;
-    if (!f.matches || !f.matches(".signup")) return;
+    if (!f.matches || !f.matches(".news-form")) return;
     track("signup-" + (f.getAttribute("data-where") || "site"));
     /* Brief "Sending…" state. The form itself still goes to Substack exactly as before. */
     var b = f.querySelector('button[type="submit"]');
@@ -72,7 +68,9 @@
   function chipButtons() { return Array.prototype.slice.call(chips.querySelectorAll(".chip")); }
   function drawCards() {
     var list = shown();
-    grid.innerHTML = list.length ? list.map(function (v) { return card(v, true); }).join("") : '<p class="empty">Nothing here yet. New videos land every week.</p>';
+    /* The newest video is already featured above, so "All" starts with the next one. */
+    var cards = filter === "All" ? list.slice(1) : list;
+    grid.innerHTML = cards.length ? cards.map(function (v) { return card(v, true); }).join("") : '<p class="empty">Nothing here yet. New videos land every week.</p>';
     return list.length;
   }
   /* The count ticks to its new value over about 300ms; screen readers hear only the final number. */
@@ -111,17 +109,15 @@
     moveIndicator(true);
     setCount(shown().length, true);
     clearTimeout(swapTimer);
-    grid.classList.add("rv-done"); /* the scroll reveal is finished with this grid from here on */
     if (reduce) { drawCards(); return; }
     /* Simple fade: everything eases out, the grid swaps, the matches ease back in. */
     grid.classList.remove("entering");
     grid.classList.add("leaving");
     swapTimer = setTimeout(function () {
       drawCards();
-      Array.prototype.forEach.call(grid.children, function (el, i) { el.style.setProperty("--i", Math.min(i, 6)); });
       grid.classList.remove("leaving");
       grid.classList.add("entering");
-      swapTimer = setTimeout(function () { grid.classList.remove("entering"); }, 900);
+      swapTimer = setTimeout(function () { grid.classList.remove("entering"); }, 320);
     }, 200);
   }
   if (grid && chips) {
@@ -238,6 +234,7 @@
   (function () {
     var top = d.querySelector(".top");
     if (!top) return;
+    top.classList.add("follows"); /* stays with the reader only once this script runs */
     var lastY = window.pageYOffset || 0, run = 0;
     function update(y) {
       top.classList.toggle("stuck", y > 40);
@@ -254,89 +251,81 @@
     top.addEventListener("focusin", function () { top.classList.remove("away"); });
   })();
 
-  /* Hero parallax: the photo trails the scroll slightly (0.85x), 60px at most.
-     Desktop pointers only, and never under reduced motion. */
-  (function () {
-    var media = $("hero-media");
-    var fine = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-    if (!media || reduce || !fine) return;
-    var hero = media.parentNode, idle = 0, last = -1;
-    scrollFns.push(function (y) {
-      if (y > hero.offsetHeight) return;
-      var shift = Math.min(60, Math.round(y * 0.15 * 10) / 10);
-      if (shift === last) return;
-      last = shift;
-      media.style.willChange = "transform";
-      media.style.transform = "translate3d(0," + shift + "px,0)";
-      clearTimeout(idle);
-      idle = setTimeout(function () { media.style.willChange = ""; }, 200);
-    });
-  })();
+  /* Home: the three newest essays. The page ships with the latest three written in;
+     if Substack has newer ones, the titles and links are updated in place. */
+  var rows = $("home-essays");
+  if (rows && typeof loadEssays === "function") {
+    loadEssays().then(function (posts) {
+      var links = rows.querySelectorAll("a");
+      if (posts.length < links.length) return;
+      Array.prototype.forEach.call(links, function (a, i) {
+        if (essayKey(a.href) === essayKey(posts[i].link)) return;
+        a.href = withUtm(posts[i].link, "home-essays");
+        a.querySelector("b").textContent = plainText(posts[i].title);
+      });
+    }).catch(function () { track("feed-error"); });
+  }
 
-  /* Reveal on scroll: once per element, groups stagger, classes are removed when done. */
-  (function () {
-    var singles = d.querySelectorAll(".rv"), groups = d.querySelectorAll("[data-rv-group]");
-    function kids(g) { return Array.prototype.slice.call(g.children); }
-    function finish(el) { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); el.style.willChange = ""; }
-    function finishGroup(g) { g.classList.add("rv-done"); kids(g).forEach(finish); }
-    if (!canReveal || reduce) {
-      Array.prototype.forEach.call(singles, finish);
-      Array.prototype.forEach.call(groups, finishGroup);
-      return;
-    }
-    var STAGGER = token("--stagger", 70), CAP = 350, SLOW = token("--dur-slow", 700) + 120;
-    function show(el, delay) {
-      el.style.setProperty("--d", delay + "ms");
-      el.style.willChange = "transform, opacity";
-      el.classList.add("in");
-    }
-    function reveal(el, instant) {
-      var base = parseInt(el.getAttribute("data-rv-delay"), 10) || 0;
-      if (el.hasAttribute("data-rv-group")) {
-        if (instant) return finishGroup(el);
-        var list = kids(el), last = 0;
-        list.forEach(function (k, i) { last = base + Math.min(i * STAGGER, CAP); show(k, last); });
-        setTimeout(function () { finishGroup(el); }, last + SLOW);
-      } else {
-        if (instant) return finish(el);
-        show(el, base);
-        setTimeout(function () { finish(el); }, base + SLOW);
-      }
-    }
+  /* Motion. Everything here only starts hidden or grey if this script puts it there,
+     and only below the screen, so if it never runs the page is simply complete. */
+  function onArrive(els, prep, arrive) {
+    var waiting = [];
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var r = en.boundingClientRect, el = en.target;
-        var passed = r.bottom <= 0 || (en.isIntersecting && r.top < 0); /* already scrolled past: show without motion */
-        if (!passed && en.intersectionRatio < 0.15) return;
+      if (!entries.some(function (en) { return en.isIntersecting; })) return;
+      /* What arrived, plus anything a jump down the page skipped over. */
+      waiting = waiting.filter(function (el) {
+        if (el.getBoundingClientRect().top > window.innerHeight) return true;
         io.unobserve(el);
-        reveal(el, passed);
+        arrive(el);
+        return false;
       });
-    }, { threshold: [0, 0.15] });
-    Array.prototype.forEach.call(singles, function (el) { io.observe(el); });
-    Array.prototype.forEach.call(groups, function (el) { io.observe(el); });
-  })();
+    }, { rootMargin: "0px 0px -12% 0px" });
+    Array.prototype.forEach.call(els, function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      prep(el);
+      waiting.push(el);
+      io.observe(el);
+    });
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    /* Each section fades in once, 0.3s. */
+    onArrive(d.querySelectorAll(".fade"), function (el) { el.classList.add("wait"); }, function (el) { el.classList.remove("wait"); });
+    /* Its heading fills in from grey. */
+    onArrive(d.querySelectorAll(".fade h2"), function (h) { h.classList.add("fill"); }, function (h) {
+      h.classList.add("go");
+      setTimeout(function () { h.classList.remove("fill", "go"); }, 850);
+    });
+  }
 
-  /* ALIGNED, letter by letter. The heading keeps its full name for screen readers. */
-  (function () {
-    var h = d.querySelector("[data-letters]");
-    if (!h || reduce || !canReveal) return;
-    var text = h.textContent, html = "";
-    for (var i = 0; i < text.length; i++) html += text[i] === " " ? " " : '<span class="ch" aria-hidden="true" style="--i:' + i + '">' + esc(text[i]) + "</span>";
-    h.setAttribute("aria-label", text);
-    h.innerHTML = html;
-    h.classList.add("letters");
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var r = en.boundingClientRect, passed = r.bottom <= 0;
-        if (!passed && en.intersectionRatio < 0.6) return;
-        io.disconnect();
-        if (passed) { h.classList.remove("letters"); return; }
-        h.classList.add("in");
-        setTimeout(function () { h.classList.remove("letters", "in"); }, 200 + text.length * 30 + 700);
-      });
-    }, { threshold: [0, 0.6] });
-    io.observe(h);
-  })();
-
-  window.__motion = true; /* tells the <head> fallback that this script ran to the end */
+  /* Cursor light: a soft circle that trails the mouse. Mouse and trackpad only. */
+  function follow(area, target, on) {
+    var x = 0, y = 0, tx = 0, ty = 0, raf = 0, inside = false;
+    function aim(e) { var r = target.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; }
+    function step() {
+      x += (tx - x) * .16; y += (ty - y) * .16;
+      target.style.setProperty("--x", x.toFixed(1) + "px");
+      target.style.setProperty("--y", y.toFixed(1) + "px");
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .5 ? requestAnimationFrame(step) : 0;
+    }
+    area.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      aim(e);
+      if (!inside) { if (target.classList.contains("fill")) return; inside = true; x = tx; y = ty; target.classList.add(on); }
+      if (!raf) raf = requestAnimationFrame(step);
+    });
+    area.addEventListener("pointerleave", function () { inside = false; target.classList.remove(on); });
+  }
+  if (!reduce && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var photo = d.querySelector(".hero-photo");
+    if (photo) {
+      var lit = photo.cloneNode();
+      lit.className = "hero-photo hero-lit";
+      lit.alt = "";
+      lit.setAttribute("aria-hidden", "true");
+      photo.parentNode.appendChild(lit);
+      follow(d.querySelector(".hero"), lit, "on");
+    }
+    var aligned = d.querySelector(".book h2");
+    if (aligned) follow(aligned, aligned, "lit");
+  }
 })();

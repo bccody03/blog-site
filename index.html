@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Security: only load scripts, fonts and data from the places listed here. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dy74nRZtLmWUcK6dVWuu7aMvVBXCEHTimqn5+ONxyyE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="google-site-verification" content="78wRWfkuD40ttWyJG8xn1NzAaboZrx9AzcQqsijxHko" />
@@ -12,9 +12,8 @@
   <meta name="description" content="Weekly essays and one-minute videos on discipline, letting go and starting over, from Blake Cody, a 23-year-old writer in Michigan. Plus a free first chapter of Aligned, the book he is writing." />
   <link rel="canonical" href="https://blakecody.com/" />
   <link rel="alternate" type="application/rss+xml" title="Blake Cody on Substack" href="https://bccody.substack.com/feed" />
-  <link rel="stylesheet" href="site.css?v=50" />
-  <!-- Motion: mark the page as script-enabled before first paint. If site.js never loads, undo it so nothing stays hidden. -->
-  <script>(function(h){if(!("IntersectionObserver" in window))return;h.classList.add("js-motion");setTimeout(function(){if(!window.__motion)h.classList.remove("js-motion")},3000)})(document.documentElement)</script>
+  <link rel="stylesheet" href="site.css?v=61" />
+  <link rel="stylesheet" href="shared.css?v=61" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -93,8 +92,9 @@
     ]
   }
   </script>
-  <script src="videos-data.js?v=50" defer></script>
-  <script src="site.js?v=50" defer></script>
+  <script src="videos-data.js?v=61" defer></script>
+  <script src="feed.js?v=61" defer></script>
+  <script src="site.js?v=61" defer></script>
   <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -108,14 +108,14 @@
         <a href="book.html">Book</a>
         <a href="speaking.html">Speaking</a>
         <a href="reflect.html">Contact</a>
-        <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
       </div>
+      <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
     </nav>
   </header>
   <main id="main">
     <section class="hero" aria-label="Blake Cody">
       <div class="hero-media" id="hero-media">
-        <img class="hero-photo" src="blake-hero-wide.webp" alt="Blake Cody, smiling, in a polo shirt." width="870" height="830" fetchpriority="high" />
+        <div class="hero-fig"><img class="hero-photo" src="blake-hero-wide.webp" alt="Blake Cody, smiling, in a polo shirt." width="870" height="830" fetchpriority="high" /></div>
       </div>
       <div class="hero-text"><div class="wrap">
         <h1><span class="ln">Blake</span> <span class="ln">Cody</span></h1>
@@ -123,10 +123,10 @@
       </div></div>
     </section>
 
-    <section class="band" id="subscribe" aria-labelledby="news-h">
+    <section class="news-band" id="subscribe" aria-labelledby="news-h">
       <div class="news">
-        <h2 id="news-h" class="rv" data-rv-delay="120">One honest essay every week. <span>For people who look fine and are still figuring it out.</span></h2>
-        <form class="signup rv" data-rv-delay="200" action="https://bccody.substack.com/subscribe" method="get" target="_blank" rel="noopener" data-where="home-band">
+        <h2 id="news-h">One honest essay every week. <span>For people who look fine and are still figuring it out.</span></h2>
+        <form class="news-form" action="https://bccody.substack.com/subscribe" method="get" target="_blank" rel="noopener" data-where="home-band">
           <label class="sr-only" for="news-email">Email address</label>
           <input type="email" id="news-email" name="email" placeholder="Your email address" autocomplete="email" required />
           <input type="hidden" name="utm_source" value="blakecody.com" />
@@ -135,54 +135,54 @@
           <input type="hidden" name="utm_content" value="home-band" />
           <button type="submit" class="btn">Subscribe</button>
         </form>
-        <p class="fine rv" data-rv-delay="280">Free. You confirm on Substack and can unsubscribe any time.</p>
+        <p class="fine">Free. You confirm on Substack and can unsubscribe any time.</p>
       </div>
     </section>
 
-    <section class="sec w1200" id="videos" aria-labelledby="vid-h">
-      <h2 id="vid-h" class="rv">Videos</h2>
-      <p class="lede rv" data-rv-delay="80">A minute at a time on letting go, discipline and the stuff most people only talk about at 2am. New every week.</p>
-      <div class="vgrid" id="video-row" data-rv-group data-rv-delay="80"></div>
-      <noscript><p class="lede"><a href="videos.html">Watch the videos</a></p></noscript>
-      <a class="more rv" href="videos.html" data-track="cta-home-all-videos">All videos <span class="arr" aria-hidden="true">→</span></a>
+    <section class="sec w1200 fade" id="videos" aria-labelledby="vid-h">
+      <h2 id="vid-h">Videos</h2>
+      <p class="lede">A minute at a time on letting go, discipline and the stuff most people only talk about at 2am. New every week.</p>
+      <div class="vgrid" id="video-row"><p class="lede"><a href="videos.html">Watch the videos</a></p></div>
+      <a class="more" href="videos.html" data-track="cta-home-all-videos">All videos <span class="arr" aria-hidden="true">→</span></a>
     </section>
 
-    <section class="sec w900" id="essays" aria-labelledby="ess-h">
-      <h2 id="ess-h" class="rv">Essays</h2>
-      <p class="lede rv" data-rv-delay="80">Every week I write about rebuilding: discipline, letting go and starting over. Written from inside the work, not after it.</p>
-      <div class="rows" data-rv-group data-rv-delay="80">
-        <a href="https://bccody.substack.com/p/i-said-i-let-go-i-was-lying?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-essays" target="_blank" rel="noopener" data-track="click-substack-essay-1"><b>I Said I Let Go</b><span class="go" aria-hidden="true">Read →</span></a>
-        <a href="https://bccody.substack.com/p/before-you-say-it-back?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-essays" target="_blank" rel="noopener" data-track="click-substack-essay-2"><b>Emotions Before You Say It Back</b><span class="go" aria-hidden="true">Read →</span></a>
-        <a href="https://bccody.substack.com/p/are-you-whole-or-just-good-at-being?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-essays" target="_blank" rel="noopener" data-track="click-substack-essay-3"><b>Are You Whole, or Just Good at Being Alone?</b><span class="go" aria-hidden="true">Read →</span></a>
+    <section class="sec w900 fade" id="essays" aria-labelledby="ess-h">
+      <h2 id="ess-h">Essays</h2>
+      <p class="lede">Every week I write about rebuilding: discipline, letting go and starting over. Written from inside the work, not after it.</p>
+      <!-- The three newest essays. site.js refreshes these from Substack, so they stay current. -->
+      <div class="rows" id="home-essays">
+        <a href="https://bccody.substack.com/p/does-anyone-else-feel-guilty-for?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-essays" target="_blank" rel="noopener" data-track="click-substack-essay-1"><b>Does Anyone Else Feel Guilty for a Good Day?</b><span class="go" aria-hidden="true">Read →</span></a>
+        <a href="https://bccody.substack.com/p/where-i-am-at?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-essays" target="_blank" rel="noopener" data-track="click-substack-essay-2"><b>Where I am at.</b><span class="go" aria-hidden="true">Read →</span></a>
+        <a href="https://bccody.substack.com/p/dont-wait-for-january?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-essays" target="_blank" rel="noopener" data-track="click-substack-essay-3"><b>Don&#x27;t Wait for January</b><span class="go" aria-hidden="true">Read →</span></a>
       </div>
-      <a class="more rv" href="articles.html" data-track="cta-home-all-essays">All essays <span class="arr" aria-hidden="true">→</span></a>
+      <a class="more" href="articles.html" data-track="cta-home-all-essays">All essays <span class="arr" aria-hidden="true">→</span></a>
     </section>
 
-    <section class="band" id="book" aria-labelledby="book-h">
+    <section class="band fade" id="book" aria-labelledby="book-h">
       <div class="book">
-        <p class="label rv" data-rv-delay="120">The book</p>
-        <h2 id="book-h" data-letters>Aligned</h2>
-        <p class="sub rv" data-rv-delay="360">Lead with love, live with intention. Being written now. Chapter 1 is free.</p>
-        <a class="btn btn-light rv" data-rv-delay="440" href="book.html" data-track="cta-home-book">Read Chapter 1</a>
+        <p class="label">The book</p>
+        <h2 id="book-h">Aligned</h2>
+        <p class="sub">Lead with love, live with intention. Being written now. Chapter 1 is free.</p>
+        <a class="btn btn-light" href="book.html" data-track="cta-home-book">Read Chapter 1</a>
       </div>
     </section>
 
-    <section class="sec w900" id="speaking" aria-labelledby="spk-h">
-      <h2 id="spk-h" class="rv">Speaking</h2>
-      <p class="lede rv" data-rv-delay="80">I'm booking my first talks for teams, schools and groups.</p>
-      <ul class="rows talks" data-rv-group data-rv-delay="80">
+    <section class="sec w900 fade" id="speaking" aria-labelledby="spk-h">
+      <h2 id="spk-h">Speaking</h2>
+      <p class="lede">I'm booking my first talks for teams, schools and groups.</p>
+      <ul class="rows talks">
         <li><b>Before You Say It Back</b><span>Why we react worst when we're hungry, tired, or lonely.</span></li>
         <li><b>I Said I Let Go</b><span>The gap between what we say we've accepted and what our actions show.</span></li>
         <li><b>Aligned</b><span>Lead with love, live with intention.</span></li>
       </ul>
-      <a class="btn rv" href="speaking.html#invite" data-track="cta-home-invite">Invite me to speak</a>
+      <a class="btn" href="speaking.html#invite" data-track="cta-home-invite">Invite me to speak</a>
     </section>
 
-    <section class="sec w900 contact" id="contact" aria-labelledby="con-h">
-      <h2 id="con-h" class="rv">Going through something?</h2>
-      <p class="rv" data-rv-delay="80">Write to me. I read every message and reply personally.</p>
-      <a class="btn btn-outline rv" data-rv-delay="160" href="reflect.html" data-track="cta-home-write">Write to me</a>
-      <div class="social" data-rv-group>
+    <section class="sec w900 contact fade" id="contact" aria-labelledby="con-h">
+      <h2 id="con-h">Going through something?</h2>
+      <p>Write to me. I read every message and reply personally.</p>
+      <a class="btn btn-outline" href="reflect.html" data-track="cta-home-write">Write to me</a>
+      <div class="social">
         <a href="https://instagram.com/itsblakecody" target="_blank" rel="noopener me" aria-label="Blake on Instagram" data-track="click-instagram"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle></svg></a>
         <a href="https://bccody.substack.com" target="_blank" rel="noopener me" aria-label="Blake on Substack" data-track="click-substack-icon"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16v2.5H4zM4 7.5h16V10H4zM4 12h16v9l-8-4.5L4 21z"></path></svg></a>
         <a href="https://www.linkedin.com/in/blake-cody-63a48a266/" target="_blank" rel="noopener me" aria-label="Blake on LinkedIn" data-track="click-linkedin"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v11H4zM6 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM10 9h3.8v1.6c.6-1 1.9-1.9 3.8-1.9 3.4 0 4.4 2.1 4.4 5.2V20h-4v-5.4c0-1.5-.3-2.8-1.9-2.8-1.7 0-2.1 1.2-2.1 2.8V20h-4z"></path></svg></a>
@@ -190,7 +190,7 @@
     </section>
   </main>
   <footer class="foot">
-    <div class="wrap rv" data-rv-delay="120">
+    <div class="wrap">
       <span>© <span id="year">2026</span> Blake Cody · Michigan</span>
       <nav aria-label="Footer">
         <a href="about.html">About</a>

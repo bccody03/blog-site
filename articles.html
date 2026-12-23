@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Security: only load scripts, fonts and data from the places listed here. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dy74nRZtLmWUcK6dVWuu7aMvVBXCEHTimqn5+ONxyyE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://substackcdn.com https://*.substackcdn.com https://substack-post-media.s3.amazonaws.com https://bccody03.goatcounter.com; media-src 'self' https://blakecody.com; connect-src 'self' https://formspree.io https://api.rss2json.com https://corsproxy.io https://api.allorigins.win https://bccody.substack.com https://bccody03.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://iframe.videodelivery.net; form-action 'self' https://bccody.substack.com https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <title>Essays on Discipline, Love &amp; Living with Intention | Blake Cody</title>
@@ -58,8 +58,10 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=50" />
-  <script src="app.js?v=50" defer></script>
+  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="shared.css?v=61" />
+  <script src="feed.js?v=61" defer></script>
+  <script src="app.js?v=61" defer></script>
   <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="plain">
@@ -73,8 +75,8 @@
         <a href="book.html">Book</a>
         <a href="speaking.html">Speaking</a>
         <a href="reflect.html">Contact</a>
-        <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
       </div>
+      <a class="nav-sub" href="https://bccody.substack.com/subscribe?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=nav" target="_blank" rel="noopener" data-track="cta-nav-subscribe">Subscribe</a>
     </nav>
   </header>
 
@@ -91,8 +93,62 @@
 
         <div class="state hidden" id="state"></div>
         <!-- The essays below are written into the page so it is never empty and search
-             engines can read it. app.js swaps in the live list when the Substack feed loads. -->
+             engines can read it. app.js adds anything newer when the Substack feed loads, and keeps these subtitles. -->
         <div class="post-list" id="post-list" data-limit="0" data-campaign="articles">
+          <a class="post has-thumb" href="https://bccody.substack.com/p/does-anyone-else-feel-guilty-for?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
+            <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!HVU5!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd0b53fef-3616-4379-863c-786234292471_1672x941.png" alt="Does Anyone Else Feel Guilty for a Good Day?" loading="lazy" width="480" height="320" /></div>
+            <div class="post-body">
+              <div class="post-meta">December 14, 2026</div>
+              <h3 class="post-title">Does Anyone Else Feel Guilty for a Good Day?</h3>
+              <p class="post-excerpt">Why do good days feel wrong?</p>
+              <span class="post-more">Read on Substack ↗</span>
+            </div>
+          </a>
+          <a class="post has-thumb" href="https://bccody.substack.com/p/where-i-am-at?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
+            <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!AxIC!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd8e198e3-7bb0-4689-b560-d1e661b8a3dc_1672x941.png" alt="Where I am at." loading="lazy" width="480" height="320" /></div>
+            <div class="post-body">
+              <div class="post-meta">December 10, 2026</div>
+              <h3 class="post-title">Where I am at.</h3>
+              <p class="post-excerpt">I couldn’t think of a lesson, so I decided to be vulnerable about where my mind is :)</p>
+              <span class="post-more">Read on Substack ↗</span>
+            </div>
+          </a>
+          <a class="post has-thumb" href="https://bccody.substack.com/p/dont-wait-for-january?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
+            <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!bDbu!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F45c4ab9a-a856-478f-b60a-d7e85f42ff50_1672x941.png" alt="Don&#x27;t Wait for January" loading="lazy" width="480" height="320" /></div>
+            <div class="post-body">
+              <div class="post-meta">November 30, 2026</div>
+              <h3 class="post-title">Don&#x27;t Wait for January</h3>
+              <p class="post-excerpt">January isn&#x27;t a plan. It&#x27;s a waiting room.</p>
+              <span class="post-more">Read on Substack ↗</span>
+            </div>
+          </a>
+          <a class="post has-thumb" href="https://bccody.substack.com/p/it-explains-you-it-doesnt-excuse?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
+            <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!UlnB!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fecad3c43-700f-4c0e-8ef9-12211af9f5a2_1671x941.png" alt="It Explains you. It Doesn&#x27;t Excuse You." loading="lazy" width="480" height="320" /></div>
+            <div class="post-body">
+              <div class="post-meta">November 23, 2026</div>
+              <h3 class="post-title">It Explains you. It Doesn&#x27;t Excuse You.</h3>
+              <p class="post-excerpt">Figuring out why you are the way you are is the start. What you do next is the part that changes anything.</p>
+              <span class="post-more">Read on Substack ↗</span>
+            </div>
+          </a>
+          <a class="post has-thumb" href="https://bccody.substack.com/p/you-cant-chase-someone-into-choosing?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
+            <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!4QuW!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F13cec3ca-fda4-485b-969c-e14685143cab_3200x1800.png" alt="You Can’t Chase Someone Into Choosing You" loading="lazy" width="480" height="320" /></div>
+            <div class="post-body">
+              <div class="post-meta">November 16, 2026</div>
+              <h3 class="post-title">You Can’t Chase Someone Into Choosing You</h3>
+              <p class="post-excerpt">If they never picked you, stop waiting. The people you let in decide how heavy your life feels.</p>
+              <span class="post-more">Read on Substack ↗</span>
+            </div>
+          </a>
+          <a class="post has-thumb" href="https://bccody.substack.com/p/the-thing-you-think-you-need?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
+            <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!8Svv!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa92f9964-97f5-4c66-ab2d-409f879935f1_1376x768.jpeg" alt="The Thing You Think You Need" loading="lazy" width="480" height="320" /></div>
+            <div class="post-body">
+              <div class="post-meta">November 13, 2026</div>
+              <h3 class="post-title">The Thing You Think You Need</h3>
+              <p class="post-excerpt">I can give good advice. Taking it is a different skill, and learning it taught me what I was really missing.</p>
+              <span class="post-more">Read on Substack ↗</span>
+            </div>
+          </a>
           <a class="post has-thumb" href="https://bccody.substack.com/p/i-dont-know-whats-next?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=articles&amp;utm_content=card" target="_blank" rel="noopener">
             <div class="post-thumb"><img src="https://substackcdn.com/image/fetch/$s_!_bDK!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F34bea840-84bd-4893-a902-417445f5cb40_1672x941.png" alt="I Don&#x27;t Know What&#x27;s Next." loading="lazy" width="480" height="320" /></div>
             <div class="post-body">
@@ -251,7 +307,7 @@
             <div class="post-body">
               <div class="post-meta">June 23, 2026</div>
               <h3 class="post-title">The AI Journal That Finally Made Me Honest With Myself</h3>
-              <p class="post-excerpt">I couldn&#x27;t stick to journaling for years. Then I stopped writing TO a notebook and started talking WITH one. H…</p>
+              <p class="post-excerpt">I couldn&#x27;t stick to journaling for years. Then I stopped writing TO a notebook and started talking WITH one…</p>
               <span class="post-more">Read on Substack ↗</span>
             </div>
           </a>
@@ -323,24 +379,19 @@
       </section>
     </div>
 
-    <section class="sec subscribe-cta" id="subscribe">
-      <div class="wrap">
-        <div class="signup">
-        <h2 class="subscribe-title">Stay up to date in your inbox</h2>
-        <p class="subscribe-sub">New essays and chapters from <em>Aligned</em>, straight to your inbox. Free, no spam.</p>
-        <!-- Our own form, posting to Substack's subscribe page: matches the site
-             and lets us count signups per page (the embed iframe couldn't). -->
-        <form class="sub-form" action="https://bccody.substack.com/subscribe" method="get" target="_blank" rel="noopener">
-          <label class="sr-only" for="sub-email">Email address</label>
-          <input type="email" id="sub-email" name="email" placeholder="Your email address" autocomplete="email" required />
+    <section class="news-band" id="subscribe" aria-labelledby="news-h">
+      <div class="news">
+        <h2 id="news-h">One honest essay every week. <span>For people who look fine and are still figuring it out.</span></h2>
+        <form class="news-form" action="https://bccody.substack.com/subscribe" method="get" target="_blank" rel="noopener" data-where="articles">
+          <label class="sr-only" for="news-email">Email address</label>
+          <input type="email" id="news-email" name="email" placeholder="Your email address" autocomplete="email" required />
           <input type="hidden" name="utm_source" value="blakecody.com" />
           <input type="hidden" name="utm_medium" value="referral" />
           <input type="hidden" name="utm_campaign" value="subscribe" />
           <input type="hidden" name="utm_content" value="articles" />
-          <button type="submit" class="sub-submit">Subscribe →</button>
+          <button type="submit" class="btn">Subscribe</button>
         </form>
-        <p class="sub-note">You'll confirm on Substack. Free, and you can unsubscribe any time.</p>
-      </div>
+        <p class="fine">Free. You confirm on Substack and can unsubscribe any time.</p>
       </div>
     </section>
 

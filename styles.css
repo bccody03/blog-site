@@ -1,18 +1,13 @@
-/* Geist, served from this site (no third-party font requests). SIL Open Font License: fonts/OFL-LICENSE.txt */
-@font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 :root {
-  /* Two quiet colors + one loud one.
-     Quiet: a clean off-white page and deep ink. Loud: cobalt, used only for the main button,
-     the color field behind the face, the signup block, the logo dot and the heartbeat. */
-  --bg: #F5F6F8;        /* quiet 1: page background */
+  --bg: #F5F6F8;        /* page background */
   --bg-card: #ffffff;   /* cards, form surfaces */
-  --ink: #111318;       /* quiet 2: headings, body, dark panels */
+  --ink: #111318;       /* headings, body, dark panels */
   --ink-soft: #3F4450;  /* muted: secondary text */
   --line: #D9DCE2;      /* borders, dividers */
   --navy: #111318;      /* dark panels: talk cards, gate card, default cover */
   --navy-2: #1b1e26;
-  --accent: #3E5EFF;    /* LOUD: cobalt */
-  --accent-hover: #2F4DE0;
+  --accent: #3F5CF0;    /* buttons, and blue text on light */
+  --accent-hover: #314CD6;
   --accent-soft: #D9DCE2;   /* borders and hover edges only, never text */
   --red-soft: #e8ecff;      /* quiet cobalt tint (name kept for old rules) */
   --on-navy: #C4C8D2;   /* body text on dark panels */
@@ -20,7 +15,6 @@
   --danger: #c2252f;    /* error messages only */
   --hdr: 64px;
   --radius: 10px;
-  --shadow: 0 1px 2px rgba(14, 22, 48, 0.05), 0 8px 24px rgba(14, 22, 48, 0.07);
   --serif: "Geist", system-ui, -apple-system, sans-serif;
   --sans: "Geist", system-ui, -apple-system, sans-serif;
 }
@@ -54,11 +48,9 @@ body {
 }
 .signup :focus-visible,
 .talk :focus-visible,
-.gate-card :focus-visible,
-.home-portrait :focus-visible { outline-color: #fff; }
+.gate-card :focus-visible { outline-color: #fff; }
 
-/* Buttons — pill-shaped. Solid red is the primary action (use it sparingly),
-   ghost is the quiet second action. */
+/* Buttons: solid blue is the main action, ghost is the quiet second one. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -81,7 +73,6 @@ body {
 }
 .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
 .btn:disabled { opacity: 0.6; cursor: default; transform: none; }
-.btn-sm { padding: 9px 18px; font-size: 0.875rem; }
 .btn-ghost {
   background: transparent;
   border-color: var(--ink);
@@ -105,35 +96,6 @@ body {
 .form-error[hidden] { display: none; }
 
 /* Header — solid cream on every page */
-.site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  background: rgba(245, 246, 248, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-}
-.site-header .wrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  height: 64px;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: 1.4rem;
-  color: var(--ink);
-  text-decoration: none;
-  letter-spacing: -0.01em;
-}
-.brand span { color: var(--accent); }
 .nav {
   display: flex;
   gap: 16px;
@@ -152,39 +114,6 @@ body {
 .nav a:hover { color: var(--ink); }
 .nav a.active { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
 
-/* Menu button — only shown on narrow screens (see the media query below) */
-.nav-toggle {
-  display: none;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: 0;
-  border-radius: 10px;
-  padding: 0;
-  cursor: pointer;
-  color: var(--ink);
-}
-.nav-toggle-bars,
-.nav-toggle-bars::before,
-.nav-toggle-bars::after {
-  display: block;
-  width: 22px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-.nav-toggle-bars { position: relative; }
-.nav-toggle-bars::before,
-.nav-toggle-bars::after { content: ""; position: absolute; left: 0; }
-.nav-toggle-bars::before { top: -7px; }
-.nav-toggle-bars::after { top: 7px; }
-.site-header.menu-open .nav-toggle-bars { background: transparent; }
-.site-header.menu-open .nav-toggle-bars::before { transform: translateY(7px) rotate(45deg); }
-.site-header.menu-open .nav-toggle-bars::after { transform: translateY(-7px) rotate(-45deg); }
-
 /* Labels: red on cream measures 5.8:1 (AA needs 4.5). */
 .section-label,
 .eyebrow,
@@ -199,22 +128,6 @@ body {
 .section-label { margin: 8px 0 4px; }
 
 /* Sections */
-.sec { padding: 72px 0; border-top: 1px solid var(--line); }
-.sec-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-.sec-title {
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: clamp(1.75rem, 3.4vw, 2.375rem);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  margin: 0;
-}
 .kicker { margin: 0 0 10px; }
 .more {
   display: inline-flex;
@@ -226,54 +139,6 @@ body {
   white-space: nowrap;
 }
 .more:hover { color: var(--ink); }
-
-/* Start here: three essay cards */
-.start-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.start-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 26px;
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.start-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(22, 33, 58, 0.09); }
-.start-tag {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.start-card h3 {
-  font-family: var(--serif);
-  font-size: 1.4375rem;
-  line-height: 1.2;
-  font-weight: 600;
-  margin: 0;
-}
-.start-card p { color: var(--ink-soft); font-size: 0.94rem; margin: 0; }
-.start-read { margin-top: auto; padding-top: 4px; font-weight: 600; font-size: 0.875rem; }
-.start-card:hover .start-read { color: var(--accent); }
-
-/* About: pull quote + short bio */
-.home-about { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: center; }
-.home-quote {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.625rem, 3vw, 2.125rem);
-  line-height: 1.25;
-  font-weight: 500;
-  color: var(--ink);
-}
-.home-quote span { color: var(--accent); }
-.home-bio p { font-size: 1.125rem; color: var(--ink-soft); margin: 0 0 16px; }
-.home-bio p.kicker { font-size: 0.8125rem; color: var(--accent); margin: 0 0 10px; }
-.home-bio p strong { color: var(--ink); font-weight: 600; }
 
 /* Speaking: three talks + the invite strip */
 .talks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 28px; }
@@ -289,52 +154,9 @@ body {
 .talk-num { font-family: var(--serif); color: #ff8f96; font-size: 0.94rem; }
 .talk h2, .talk h3 { font-family: var(--serif); font-size: 1.375rem; font-weight: 600; line-height: 1.2; margin: 0; color: #fff; }
 .talk p { color: var(--on-navy); font-size: 0.94rem; margin: 0; }
-.speak-cta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: var(--red-soft);
-  border-radius: var(--radius);
-  padding: 24px 28px;
-}
-.speak-cta p { font-size: 1.0625rem; margin: 0; }
 
 /* Book + Reflect: two side-by-side panels */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.panel {
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 34px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.panel p.kicker { margin: 0; color: var(--accent); }
-.panel h2 {
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: clamp(1.75rem, 3.4vw, 2.375rem);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  margin: 0;
-}
-.panel p { color: var(--ink-soft); margin: 0; }
-.panel p.panel-sub {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.2rem;
-  color: var(--accent);
-  margin-top: -6px;
-}
-.panel .btn { align-self: flex-start; margin-top: 6px; }
-
-/* Sheet signup: the newsletter form under the headline. */
-.sheet .hero-form { margin: 0 0 14px; max-width: 520px; }
-.hero-form input[type="email"] { border: 1px solid var(--line); background: var(--bg-card); }
-.sheet .hero-form input[type="email"]:focus { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: none; }
-.hero-form .btn { white-space: nowrap; }
 
 /* Newsletter block — the same navy card on every page */
 .signup {
@@ -344,53 +166,6 @@ body {
   padding: 56px;
   text-align: center;
 }
-.subscribe-title {
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: clamp(1.75rem, 3.4vw, 2.375rem);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  color: #fff;
-  margin: 0 0 10px;
-}
-.subscribe-sub { color: var(--on-accent-soft); max-width: 32em; margin: 0 auto 26px; }
-.sub-note { font-size: 0.85rem; color: var(--on-accent-soft); margin: 14px 0 0; }
-.sub-latest { font-size: 0.875rem; color: var(--on-accent-soft); margin: 18px auto 0; max-width: 40em; }
-.sub-latest span { white-space: nowrap; }
-.sub-latest a { color: #fff; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.sub-form {
-  display: flex;
-  gap: 10px;
-  max-width: 460px;
-  margin: 0 auto;
-}
-.sub-form input[type="email"] {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--sans);
-  font-size: 0.94rem;
-  color: var(--ink);
-  background: #fff;
-  border: 0;
-  border-radius: 999px;
-  padding: 14px 20px;
-}
-.sub-form input[type="email"]:focus { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
-.sub-submit {
-  min-height: 44px;
-  background: var(--accent);
-  color: #fff;
-  border: 0;
-  border-radius: 999px;
-  padding: 12px 24px;
-  font-family: var(--sans);
-  font-size: 0.94rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-.sub-submit:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
 /* ================= Speaking page ================= */
 .speak-page { padding-bottom: 56px; }
@@ -512,14 +287,6 @@ body {
   color: var(--ink);
   margin: 0 0 22px;
 }
-.book-status { color: var(--accent); }
-.book-cta {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.98rem;
-}
-.book-cta:hover { text-decoration: underline; }
 
 /* Sneak peek / lead magnet */
 .excerpt {
@@ -528,7 +295,6 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 32px 32px 8px;
-  box-shadow: var(--shadow);
 }
 .excerpt-label {
   font-family: var(--sans);
@@ -539,8 +305,7 @@ body {
   font-weight: 700;
   margin: 0 0 16px;
 }
-.excerpt-free p,
-.excerpt-more p {
+.excerpt-free p {
   font-family: var(--serif);
   font-size: 1.12rem;
   line-height: 1.7;
@@ -554,7 +319,7 @@ body {
   height: 150px;
   margin-top: -150px;
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0%, rgba(255, 253, 248, 0.85) 45%, var(--bg-card) 80%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 45%, #fff 80%);
   pointer-events: none;
 }
 /* The gate itself is a dark card: the one place on the page that should
@@ -564,9 +329,8 @@ body {
   margin: 0 0 24px;
   padding: 32px clamp(20px, 4vw, 36px) 28px;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, #0e1630 0%, #131d3d 60%, #1a2547 100%);
+  background: #111318;
   color: #fff;
-  box-shadow: var(--shadow);
 }
 .gate-card h2 {
   font-family: var(--serif);
@@ -583,20 +347,6 @@ body {
 .gate-card .chapter-note { color: rgba(255, 255, 255, 0.7); margin: 14px auto 0; }
 .gate-card .chapter-note a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .gate-card .form-error { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
-
-.reveal-btn {
-  margin-top: 8px;
-  background: none;
-  border: 0;
-  color: var(--ink-soft);
-  font-family: var(--sans);
-  font-size: 0.86rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.reveal-btn:hover { color: var(--accent); }
 
 /* Book lead magnet: email -> chapter PDF */
 .chapter-form {
@@ -630,16 +380,10 @@ body {
 .chapter-done a { color: var(--accent); font-weight: 600; }
 .chapter-done .chapter-more { margin-top: 10px; }
 .chapter-more a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 560px) { .chapter-form { flex-direction: column; } }
+@media (max-width: 560px) { .chapter-form { flex-direction: column; }
+}
 
 /* The reward */
-.excerpt-more {
-  border-top: 1px solid var(--line);
-  padding-top: 24px;
-  animation: fadeIn 0.5s ease;
-}
-.excerpt-more[hidden] { display: none; }
-.excerpt-cta-line { margin-top: 8px; }
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -698,11 +442,8 @@ body {
   flex-direction: column;
   text-decoration: none;
   color: inherit;
-  transition: transform 0.18s ease;
 }
-.post:hover { transform: translateY(-4px); }
 .post:hover .post-title { color: var(--accent); }
-.post:hover .post-thumb img { transform: scale(1.05); }
 
 .post-thumb {
   position: relative;
@@ -711,7 +452,6 @@ body {
   border-radius: 12px;
   overflow: hidden;
   background: var(--line);
-  box-shadow: var(--shadow);
   margin-bottom: 14px;
 }
 .post-thumb img {
@@ -719,22 +459,11 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: saturate(0.85);
-  transition: transform 0.4s ease;
+  filter: grayscale(1);
+  transition: filter 0.3s ease;
 }
-/* Cover art comes from whatever each post happens to have. A faint navy
-   multiply pulls every image toward the palette so the row reads as one. */
-.post-thumb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--navy);
-  mix-blend-mode: multiply;
-  opacity: 0.14;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-.post:hover .post-thumb::after { opacity: 0.05; }
+/* Covers are black and white until you point at, or tab to, the essay. */
+.post:hover .post-thumb img, .post:focus-visible .post-thumb img { filter: none; }
 /* Default cover (posts with no image): navy, heartbeat line, title in Fraunces */
 .post-thumb-default {
   background: var(--navy);
@@ -742,7 +471,6 @@ body {
   align-items: flex-end;
   padding: 16px 18px;
 }
-.post-thumb-default::after { display: none; }
 .post-thumb-default svg {
   position: absolute;
   left: 0;
@@ -838,18 +566,6 @@ body {
 .reflect-page .eyebrow a:hover { text-decoration: underline; }
 
 /* Articles archive: intro copy, topic chips, RSS line */
-.archive-intro { margin: 18px 0 8px; }
-.archive-intro p {
-  color: var(--ink-soft);
-  max-width: 38em;
-  margin: 0 0 12px;
-}
-.archive-intro p:first-child {
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  line-height: 1.55;
-  color: var(--ink);
-}
 .post-filters {
   display: flex;
   flex-wrap: wrap;
@@ -891,7 +607,6 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 28px;
-  box-shadow: var(--shadow);
 }
 .reflect-prompt {
   display: block;
@@ -973,7 +688,6 @@ body {
   border-radius: var(--radius);
   padding: 36px 28px;
   text-align: center;
-  box-shadow: var(--shadow);
   animation: fadeIn 0.5s ease;
 }
 .reflect-thanks[hidden] { display: none; }
@@ -1060,17 +774,6 @@ body {
 .about-text p + p { margin-top: 12px; }
 .about-text a:not(.btn) { color: var(--accent); font-weight: 600; text-decoration: none; }
 .about-text a:not(.btn):hover { text-decoration: underline; }
-
-.about-photo {
-  flex: 0 0 auto;
-  width: clamp(240px, 34%, 380px);
-  height: auto;
-  max-width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
 .about-page .about { gap: clamp(28px, 5vw, 56px); }
 
 /* What I've built — showcase on the About page, starting with the app */
@@ -1098,13 +801,11 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: clamp(22px, 3vw, 30px);
-  box-shadow: var(--shadow);
 }
 .built-card-icon {
   flex: 0 0 auto;
   width: clamp(96px, 14vw, 128px);
   height: auto;
-  filter: drop-shadow(0 6px 14px rgba(22, 33, 58, 0.22));
 }
 .built-card-body { flex: 1 1 auto; min-width: 0; }
 .built-card-title {
@@ -1124,19 +825,6 @@ body {
 .built-card-body p:not(.built-card-sub) {
   color: var(--ink-soft);
   margin: 0 0 20px;
-}
-
-.avatar-wrap {
-  flex: 0 0 96px;
-}
-.avatar-wrap.hidden { display: none; }
-#avatar {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: var(--shadow);
-  border: 3px solid var(--bg-card);
 }
 
 /* Plain pages (Writing archive) — no cover, solid background */
@@ -1186,45 +874,16 @@ body.plain { background: var(--bg); }
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
 }
 .privacy-action h2 { margin: 0 0 8px; padding-top: 0; border-top: 0; }
 .privacy-action p { margin: 0; }
 .privacy-action a { font-weight: 600; }
 .privacy .policy-updated { margin-top: 28px; }
 
-
-/* Footer */
-.site-footer {
-  border-top: 1px solid var(--line);
-  padding: 32px 0 48px;
-}
-.site-footer .wrap {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-.footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.site-footer a {
-  display: inline-block;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-weight: 500;
-  padding: 11px 0;
-}
-.site-footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-
 /* ---- Narrow screens ---------------------------------------------------
    Below 860px the five links collapse behind a menu button; Subscribe stays
    visible in the header. */
 @media (max-width: 860px) {
-  .site-header .wrap { justify-content: flex-start; gap: 8px; }
-  .nav-cta { margin-left: auto; }
-  .nav-toggle { display: inline-flex; }
   .nav {
     display: none;
     position: absolute;
@@ -1238,8 +897,6 @@ body.plain { background: var(--bg); }
     border-bottom: 1px solid var(--line);
     box-shadow: 0 16px 32px rgba(22, 33, 58, 0.12);
   }
-  .site-header.menu-open .nav { display: flex; }
-  .site-header.menu-open { background: var(--bg); backdrop-filter: none; }
   .nav a {
     min-height: 50px;
     padding: 0 4px;
@@ -1250,29 +907,16 @@ body.plain { background: var(--bg); }
   .nav a.active { box-shadow: none; color: var(--accent); }
   .nav a:first-child { border-top: 0; }
 
-  .start-cards, .talks, .split { grid-template-columns: 1fr; }
-  .home-about { grid-template-columns: 1fr; gap: 24px; }
-  .sec-head { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .speak-cta { flex-direction: column; align-items: flex-start; }
+  .talks, .split { grid-template-columns: 1fr; }
   .signup { padding: 36px 22px; }
-  .sec { padding: 56px 0; }
 }
 
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
-  .home-ctas .btn, .hero-form .btn { width: 100%; }
-  .hero-form input[type="email"] { min-height: 48px; }
-  .home-title { font-size: 2.35rem; margin-bottom: 16px; }
-  .home-sub { font-size: 1.0625rem; margin-bottom: 22px; }
-  .home-ctas { margin-bottom: 18px; }
-  .sub-form { flex-direction: column; }
-  .panel { padding: 26px 22px; }
-  .site-footer .wrap { flex-direction: column; align-items: flex-start; }
   .post-list { gap: 24px 18px; }
   .post-thumb { aspect-ratio: 2 / 1; }
   .about { flex-direction: column; align-items: center; text-align: center; }
   .about p { margin: 0 auto; }
-  .about-photo { width: min(280px, 80%); }
   .about-page .about-actions { justify-content: center; }
   .reflect-row { flex-direction: column; }
   .about-portrait { width: min(280px, 80%); }
@@ -1290,7 +934,6 @@ body.plain { background: var(--bg); }
     padding: 18px 0;
     border-top: 1px solid var(--line);
   }
-  .plain .post-list:not(.post-list-home) .post:hover { transform: none; }
   .plain .post-list:not(.post-list-home) .post-thumb { display: none; }
   .plain .post-list:not(.post-list-home) .post-year { margin-bottom: 0; padding-top: 24px; border-top: 0; }
 }
@@ -1326,12 +969,11 @@ body.plain { background: var(--bg); }
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  box-shadow: var(--shadow);
 }
 .about-portrait img { width: 104%; max-width: none; height: auto; margin-bottom: -1%; display: block; }
 .about-candid { padding: 40px 0 32px; }
 .about-candid figure { margin: 0; max-width: 260px; }
-.about-candid img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); display: block; }
+.about-candid img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); display: block; }
 .about-candid figcaption { margin-top: 10px; font-size: 0.85rem; color: var(--ink-soft); }
 
 /* Speaking: formats line, bio + headshot, video slot */
@@ -1349,127 +991,78 @@ body.plain { background: var(--bg); }
 .speak-video-frame { aspect-ratio: 16 / 9; max-width: 720px; background: var(--navy); border-radius: var(--radius); overflow: hidden; }
 .speak-video-frame > * { width: 100%; height: 100%; border: 0; }
 
-/* Book: waitlist after the excerpt */
-.waitlist {
-  margin-top: 28px;
-  padding: 28px clamp(20px, 4vw, 32px);
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  text-align: center;
-}
-.waitlist-title { font-family: var(--serif); font-size: clamp(1.3rem, 2.6vw, 1.6rem); font-weight: 600; line-height: 1.25; margin: 0 0 18px; }
-.waitlist .sub-form input[type="email"] { border: 1px solid var(--line); }
-.waitlist .sub-note { color: var(--ink-soft); }
-
 /* ---- Color roles -------------------------------------------------------
    The loud color (cobalt) does one job: tell you where to act. Everything else
    that used to be red text is now ink, so the page stays calm. */
 :focus-visible { outline-color: var(--ink); }
-.eyebrow, .section-label, .kicker, .start-tag, .home-bio p.kicker, .panel p.kicker, .post-meta,
-.built-card-sub, .excerpt-label, .reflect-free, .book-part-num, .book-status, .panel p.panel-sub { color: var(--ink-soft); }
-.about-text a:not(.btn), .reflect-links a, .reflect-note a, .book-links a, .invite-note a, .chapter-done a,
-.state a, .archive-rss a, .privacy a, .see-all, .explore-go, .archive .eyebrow a, .privacy-action a {
+.eyebrow,
+.section-label,
+.kicker,
+.post-meta,
+.built-card-sub,
+.excerpt-label,
+.reflect-free,
+.book-part-num { color: var(--ink-soft); }
+.about-text a:not(.btn),
+.reflect-links a,
+.reflect-note a,
+.book-links a,
+.invite-note a,
+.chapter-done a,
+.state a,
+.archive-rss a,
+.privacy a,
+.see-all,
+.archive .eyebrow a,
+.privacy-action a {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1.5px;
 }
 .nav a.active { box-shadow: inset 0 -2px 0 var(--ink); }
-.start-card:hover .start-read, .post:hover .post-title, .post:hover .post-more { color: var(--ink); }
+.post:hover .post-title, .post:hover .post-more { color: var(--ink); }
 .talk-num { color: #9fb0ff; }
 .cat.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .cat:hover { border-color: var(--ink); color: var(--ink); }
 .book-pull { border-left-color: var(--ink); }
-.home-quote span { background: linear-gradient(transparent 62%, rgba(47, 75, 255, 0.28) 62%); color: var(--ink); }
 .notice { background: var(--red-soft); border-color: var(--line); border-left-color: var(--ink); }
 .notice a { color: var(--ink); }
 .form-error, .state.error { color: var(--danger); }
 .form-error { background: rgba(194, 37, 47, 0.07); border-color: rgba(194, 37, 47, 0.3); }
 .gate-card .form-error { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
-.signup .sub-submit { background: var(--ink); color: #fff; }
-.signup .sub-submit:hover { background: #000; }
 .signup :focus-visible, .hero :focus-visible, .talk :focus-visible { outline-color: #fff; }
-.sub-latest a { color: #fff; }
 .about-portrait { background: var(--accent); }
 .btn-ghost:hover { color: #fff; }
-.sub-form input[type="email"]:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
-@media (max-width: 860px) { .nav a.active { color: var(--ink); box-shadow: none; font-weight: 700; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .pp, .rev, .beat path { transition: none; animation: none; }
-  .beat path { stroke-dashoffset: 0; }
-  .js .sheet.pre .pp, .js .rev:not(.in) { opacity: 1; transform: none; }
-  .prog { display: none; }
+@media (max-width: 860px) { .nav a.active { color: var(--ink); box-shadow: none; font-weight: 700; }
 }
 
 /* Site-wide system: Geist, squared uppercase buttons, heavy headings */
-h1, h2, h3, .archive-title, .sec-title, .subscribe-title, .built-title { font-weight: 800; letter-spacing: -0.02em; }
+h1, h2, h3, .archive-title, .built-title { font-weight: 800; letter-spacing: -0.02em; }
 .archive-title { font-weight: 900; }
-.btn, .sub-submit { border-radius: 6px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; font-size: 14px; }
-.brand { text-transform: uppercase; font-weight: 900; font-size: 18px; letter-spacing: 0.08em; font-family: var(--sans); }
+.btn { border-radius: 6px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; font-size: 14px; }
 .nav a { text-transform: uppercase; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; }
-.signup, .panel, .start-card { border-radius: 10px; }
+.signup { border-radius: 10px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* ================= Shared look with Home and Videos =================
-   The inner pages use the same dark header and footer, square corners, heavy
-   headings, full-width signup band and black and white portrait as Home. */
-:root {
-  --light: #F5F6F8; --dark: #111318; --on-accent: #FFFFFF; --soft: #C4C8D2; --footer: #9AA0AD;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --dur-fast: 160ms; --dur-base: 320ms;
-}
 .wrap { max-width: 1200px; }
 .wrap-reading { max-width: 760px; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 6px; font-weight: 700; }
 .skip:focus { top: 12px; }
 
-/* Header */
-.top { position: sticky; top: 0; z-index: 20; background: var(--dark); color: var(--light); border-bottom: 1px solid #262a33; }
-.top nav { max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 32px; }
-.top .wordmark { position: static; font: 900 18px/1.6 var(--sans); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--light); padding: 10px 0; }
-.top .wordmark span { color: var(--accent); }
-.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.links a { position: relative; color: var(--light); text-decoration: none; padding: 14px 0 12px; }
-.links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform var(--dur-base) var(--ease-out); }
-.links a:hover::after, .links a:focus-visible::after, .links a[aria-current="page"]::after { transform: scaleX(1); }
-.links a.nav-sub { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; margin-left: 4px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .12em; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.links a.nav-sub::after { display: none; }
-.links a.nav-sub:hover { background: var(--accent-hover); transform: translateY(-1px); }
-.top :focus-visible { outline-color: #fff; }
 .plain-main { padding-top: 56px; }
-
-/* Footer */
-.foot { background: var(--dark); color: var(--footer); font-size: 14px; }
-.foot .wrap { padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
-.foot a { color: var(--footer); text-decoration: none; padding: 10px 0; transition: color var(--dur-fast) var(--ease-out); }
-.foot a:hover { color: var(--light); }
-.foot :focus-visible { outline-color: #fff; }
 
 /* Headings, corners, inputs */
 .plain h1, .reflect-title, .book-title { font-weight: 900; letter-spacing: -0.02em; }
-.plain input[type="email"], .plain input[type="text"], .plain textarea, .sub-form input[type="email"] { border-radius: 6px; }
-.btn:active, .sub-submit:active { transform: scale(.98); }
-
-/* Signup: a full-width blue band, as on the Videos page */
-.subscribe-cta { padding: 0; border-top: 0; background: var(--accent); }
-.subscribe-cta .signup { background: transparent; border-radius: 0; padding: 64px 0; }
-.subscribe-title { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; }
+.plain input[type="email"], .plain input[type="text"], .plain textarea { border-radius: 6px; }
+.btn:active { transform: scale(.98); }
 
 /* Portraits: black and white on charcoal, like the Home hero */
 .about-portrait { background: radial-gradient(ellipse at 60% 30%, #5d6068 0%, #2b2e35 45%, #111318 88%); border-radius: 10px; }
-.about-portrait img { filter: grayscale(1) contrast(1.06); }
+.about-portrait img { filter: grayscale(1) contrast(1.04) brightness(1.1); transition: filter .3s ease; }
+@media (hover: hover) { .about-portrait:hover img { filter: grayscale(0) contrast(1.04) brightness(1.06); } }
 
-@media (max-width: 760px) {
-  .top nav { padding: 12px 16px 8px; justify-content: center; gap: 0; }
-  .top .wordmark { width: 100%; text-align: center; padding: 8px 0 2px; }
-  .links { width: 100%; justify-content: space-between; gap: 0 10px; font-size: 11.5px; letter-spacing: .1em; }
-  .links a.nav-sub { display: none; }
-  .plain-main { padding-top: 36px; }
-  .subscribe-cta .signup { padding: 48px 0; }
-  .foot .wrap { justify-content: center; text-align: center; }
-  .foot nav { justify-content: center; }
+@media (max-width: 760px) { .plain-main { padding-top: 36px; }
 }
 
 /* Essays: room between the intro line and the first row of essays */
@@ -1477,3 +1070,42 @@ h1, h2, h3, .archive-title, .sec-title, .subscribe-title, .built-title { font-we
 
 /* Spam trap field: off-screen, skipped by keyboard and screen readers */
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+
+/* Book: type-only cover. Every line of type sits on one blue rule: aligned. */
+.book-intro { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center; margin-bottom: 36px; }
+.book-intro .book-blurb { margin-bottom: 0; text-wrap: pretty; }
+.book-cover { position: relative; aspect-ratio: 2 / 3; padding: 24px 16px 20px 32px; display: flex; flex-direction: column; background: var(--navy); color: #fff; border-radius: 4px; }
+.book-cover::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: #4D6BFF; }
+.bc-title { font-size: 31px; font-weight: 900; line-height: 1; letter-spacing: -.03em; text-transform: uppercase; }
+.bc-sub { margin-top: 10px; font-size: 12px; line-height: 1.45; color: var(--on-navy); }
+.bc-by { margin-top: auto; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+
+/* Speaking: the form sits in the middle, no empty half beside it */
+.invite-form, .invite .reflect-thanks { max-width: 720px; margin-inline: auto; }
+
+/* About: portrait, words, and the U.S. Open photo side by side */
+.about-page .about { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 250px); grid-template-areas: "me text golf"; gap: 40px; padding: 40px 0; align-items: start; }
+.built { padding-bottom: 72px; }
+.about-page .about-portrait { grid-area: me; width: 100%; }
+.about-page .about-text { grid-area: text; }
+.about-page .about-candid { grid-area: golf; margin: 0; padding: 0; }
+@media (max-width: 1080px) {
+  .about-page .about { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "me golf" "text text"; gap: 28px 24px; }
+  .about-page .about-candid img, .about-page .about-portrait { aspect-ratio: 4 / 4.4; }
+  .about-page .about-text p { max-width: 40em; }
+}
+@media (max-width: 760px) {
+  .about-page .about { text-align: left; gap: 24px 12px; padding: 24px 0; }
+  .about-page .about p { margin-inline: 0; }
+  .about-page .about-actions { justify-content: flex-start; }
+  .book-intro { grid-template-columns: 136px 1fr; grid-template-rows: auto 1fr auto; gap: 0 20px; align-items: start; }
+  .book-intro > div:not(.book-cover) { display: contents; }
+  .book-intro .eyebrow { align-self: end; margin: 0; }
+  .book-cover { grid-row: 1 / 3; padding: 18px 10px 16px 24px; }
+  .book-cover::before { left: 13px; }
+  .book-intro .book-title { margin: 6px 0 0; }
+  .book-intro .book-blurb { grid-column: 1 / -1; margin-top: 24px; }
+  .bc-title { font-size: 21px; }
+  .bc-sub { font-size: 10px; }
+  .bc-by { font-size: 9px; }
+}
