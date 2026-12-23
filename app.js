@@ -1,15 +1,7 @@
 /* ============================================================
-   CONFIG, the only line you normally need to touch.
-   Paste your Substack address between the quotes, e.g.
-     "https://blakecody.substack.com"
-   Leave it as-is to see the demo with sample posts.
+   CONFIG: where the forms send their messages. (The essays feed is in feed.js.)
    ============================================================ */
 const CONFIG = {
-  substackUrl: "https://bccody.substack.com", // <-- your Substack URL goes here
-  // Free rss2json.com API key. Substack blocks bots/proxies, so rss2json is the
-  // one relay that reliably reaches your feed. Without a key it's capped at ~10
-  // posts; paste a free key here to load your whole feed.
-  rssApiKey: "twjzn4hogufejzoxy2wgo6iajtvyqtycosvavtqv",
   // Where "Reflect with me" submissions go. Paste a form endpoint that
   // emails you the message, easiest is Formspree: create a free form at
   // formspree.io and paste its URL here, e.g.
@@ -37,12 +29,9 @@ const els = {
   list: document.getElementById("post-list"),
   state: document.getElementById("state"),
   year: document.getElementById("year"),
-  header: document.getElementById("site-header"),
   substackLinks: [
     ...document.querySelectorAll(".js-substack"),
-    document.getElementById("substack-link"),
     document.getElementById("substack-link-footer"),
-    document.getElementById("book-cta"),
   ],
 };
 
@@ -100,42 +89,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Tag outbound Substack links so Substack's own stats credit this site, with
-// a distinct utm_content per placement (nav, footer, book CTA, post card).
-const UTM = "utm_source=blakecody.com&utm_medium=referral";
-function withUtm(url, campaign, content) {
-  const sep = url.includes("?") ? "&" : "?";
-  return url + sep + UTM + "&utm_campaign=" + campaign + (content ? "&utm_content=" + content : "");
-}
-
-/* Feed data arrives through third-party relays, so links and images are checked
-   before they reach the page: https only, and only from Substack's own hosts. */
-const LINK_HOSTS = /(^|\.)substack\.com$/i;
-const IMG_HOSTS = /(^|\.)(substackcdn\.com|substack\.com|substack-post-media\.s3\.amazonaws\.com)$/i;
-function safeUrl(u, hosts) {
-  try {
-    const url = new URL(String(u || ""), location.href);
-    return url.protocol === "https:" && hosts.test(url.hostname) ? url.href : "";
-  } catch (e) { return ""; }
-}
-function cleanPost(p) {
-  return Object.assign({}, p, {
-    link: safeUrl(p.link, LINK_HOSTS),
-    image: safeUrl(p.image, IMG_HOSTS),
-    content: "", // never render feed HTML; the excerpt comes from description below
-    description: p.description || p.content || "",
-  });
-}
-
-function escapeHtml(s) {
-  return String(s || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 // Inline form errors (in place of alert() popups). Pass "" to clear.
 function honeypot(form) {
   const f = form && form.querySelector('input[name="_gotcha"]');
@@ -149,191 +102,18 @@ function showFormError(id, msg) {
   el.hidden = !msg;
 }
 
-/* Mobile menu: the header's button opens the nav as a panel on narrow
-   screens (CSS hides the button above 700px, so this is inert on desktop).
-   Closes on Escape, on a tap outside, or when a link is chosen. */
-const navToggle = document.getElementById("nav-toggle");
-const siteNav = document.getElementById("site-nav");
-if (navToggle && siteNav && els.header) {
-  const setMenu = (open) => {
-    els.header.classList.toggle("menu-open", open);
-    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  };
-  navToggle.addEventListener("click", () => {
-    const open = !els.header.classList.contains("menu-open");
-    setMenu(open);
-    if (open) track("menu-open", "Mobile menu opened");
-  });
-  siteNav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && els.header.classList.contains("menu-open")) { setMenu(false); navToggle.focus(); }
-  });
-  document.addEventListener("click", (e) => {
-    if (els.header.classList.contains("menu-open") && !e.target.closest("#site-header")) setMenu(false);
-  });
-  window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
-}
-
-/* Intro splash: name pops in, a cross + box draw around it, shine, then the
-   pieces break away. Plays once per browsing session, refreshing or coming
-   back to Home in the same visit skips it. (Also skipped for reduced motion.) */
-const intro = document.getElementById("intro");
-if (intro) {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let seen = false;
-  try { seen = sessionStorage.getItem("intro-seen") === "1"; } catch (e) {}
-  if (reduce || seen) {
-    intro.remove();
-  } else {
-    try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {}
-    intro.classList.add("play");
-    try {
-      buildIntro(intro);
-    } catch (e) {
-      console.error("intro failed:", e);
-      intro.remove(); // never let a hiccup leave the overlay stuck
-    }
-  }
-}
-
-function buildIntro(intro) {
-  const NS = "http://www.w3.org/2000/svg";
-  const W = window.innerWidth || 1000;
-  const H = window.innerHeight || 700;
-
-  const t0 = Date.now();
-
-  // 1) Four backdrop quadrants. At the end each peels off into its OWN corner
-  //    (top-left piece to the top-left of the screen, and so on). Once the name
-  //    box is measured they get re-cut so the middle box is its own piece.
-  // All pieces share the identical full-screen gradient, so they OVERLAP by a
-  // little (eps), otherwise anti-aliasing at the clip edges lets a hairline of
-  // the page behind peek through as a faint seam line.
-  const eps = 0.6;
-  const corners = [
-    { clip: `polygon(0 0, ${50 + eps}% 0, ${50 + eps}% ${50 + eps}%, 0 ${50 + eps}%)`, dx: -45, dy: -45 }, // top-left
-    { clip: `polygon(${50 - eps}% 0, 100% 0, 100% ${50 + eps}%, ${50 - eps}% ${50 + eps}%)`, dx: 45, dy: -45 }, // top-right
-    { clip: `polygon(0 ${50 - eps}%, ${50 + eps}% ${50 - eps}%, ${50 + eps}% 100%, 0 100%)`, dx: -45, dy: 45 }, // bottom-left
-    { clip: `polygon(${50 - eps}% ${50 - eps}%, 100% ${50 - eps}%, 100% 100%, ${50 - eps}% 100%)`, dx: 45, dy: 45 }, // bottom-right
-  ];
-  const cornerEls = [];
-  for (const cfg of corners) {
-    const el = document.createElement("div");
-    el.className = "corner";
-    el.style.clipPath = cfg.clip;
-    el.style.setProperty("--dx", cfg.dx + "vw");
-    el.style.setProperty("--dy", cfg.dy + "vh");
-    intro.appendChild(el);
-    cornerEls.push(el);
-  }
-
-  // 2) The name, centered on top. Pops in, then jumps out at the viewer.
-  const center = document.createElement("div");
-  center.className = "intro-center";
-  const name = document.createElement("span");
-  name.className = "intro-name";
-  name.textContent = "Blake Cody";
-  center.appendChild(name);
-  intro.appendChild(center);
-
-  // 3) A perfect cross that splits the page into four boxes, except its four
-  //    arms stop at a box traced around the name. The box is measured from the
-  //    name's real on-screen size so it always hugs it. Timeline (seconds),
-  //    compressed to ~2s total so it never competes with LCP:
-  //    0–0.2 name pops · 0.2–0.9 lines draw (arms, then the box) ·
-  //    0.9–1.6 everything shines · 1.6 corners peel + name jumps out.
-  const start = () => {
-    const rect = name.getBoundingClientRect();
-    const padX = 32;
-    const padY = 24;
-    const l = Math.max(5, ((rect.left - padX) / W) * 100);
-    const r = Math.min(95, ((rect.right + padX) / W) * 100);
-    const t = Math.max(8, ((rect.top - padY) / H) * 100);
-    const b = Math.min(92, ((rect.bottom + padY) / H) * 100);
-
-    // Re-cut the backdrop so the pieces match the drawing: each corner piece is
-    // its quadrant MINUS the name box, and the box becomes its own piece that
-    // flies straight at the viewer. (Same gradient everywhere, so the re-cut is
-    // invisible until the break.)
-    const poly = (pts) => "polygon(" + pts.map((p) => p[0].toFixed(2) + "% " + p[1].toFixed(2) + "%").join(", ") + ")";
-    // Same eps overlap as at creation, so no hairline seams show between pieces.
-    const e = eps;
-    const notched = [
-      [[0, 0], [50 + e, 0], [50 + e, t + e], [l + e, t + e], [l + e, 50 + e], [0, 50 + e]], // top-left
-      [[50 - e, 0], [100, 0], [100, 50 + e], [r - e, 50 + e], [r - e, t + e], [50 - e, t + e]], // top-right
-      [[0, 50 - e], [l + e, 50 - e], [l + e, b - e], [50 + e, b - e], [50 + e, 100], [0, 100]], // bottom-left
-      [[100, 50 - e], [100, 100], [50 - e, 100], [50 - e, b - e], [r - e, b - e], [r - e, 50 - e]], // bottom-right
-    ];
-    notched.forEach((pts, i) => { cornerEls[i].style.clipPath = poly(pts); });
-    const boxEl = document.createElement("div");
-    boxEl.className = "boxpiece";
-    boxEl.style.clipPath = poly([[l - e, t - e], [r + e, t - e], [r + e, b + e], [l - e, b + e]]);
-    // Its exit is timed in CSS from element creation, so compensate for the
-    // measuring delay to fire at the same absolute moment as the corners (1.6s).
-    const elapsed = (Date.now() - t0) / 1000;
-    boxEl.style.animationDelay = Math.max(0, 1.6 - elapsed).toFixed(2) + "s";
-    intro.appendChild(boxEl);
-
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "cracks");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-
-    const pxLen = (pts) => {
-      let sl = 0;
-      for (let i = 1; i < pts.length; i++) {
-        sl += Math.hypot((pts[i][0] - pts[i - 1][0]) * (W / 100), (pts[i][1] - pts[i - 1][1]) * (H / 100));
-      }
-      return sl;
-    };
-    const addLine = (pts, drawDur, drawDelay) => {
-      const pl = document.createElementNS(NS, "polyline");
-      pl.setAttribute("points", pts.map((p) => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" "));
-      const sl = pxLen(pts);
-      pl.style.strokeDasharray = sl.toFixed(1);
-      pl.style.strokeDashoffset = sl.toFixed(1);
-      // The three values map to: draw / shine / fade.
-      pl.style.animationDuration = drawDur + "s, 0.7s, 0.2s";
-      pl.style.animationDelay = drawDelay + "s, 0.7s, 1.4s";
-      svg.appendChild(pl);
-    };
-    // Cross arms, drawing in from the edges to the box (0.4s)...
-    addLine([[50, 0], [50, t]], 0.4, 0);
-    addLine([[50, 100], [50, b]], 0.4, 0);
-    addLine([[0, 50], [l, 50]], 0.4, 0);
-    addLine([[100, 50], [r, 50]], 0.4, 0);
-    // ...then the box traces around the name (0.3s), starting where the left
-    // arm lands and looping the whole way round.
-    addLine([[l, 50], [l, t], [r, t], [r, b], [l, b], [l, 50]], 0.3, 0.4);
-    intro.appendChild(svg);
-  };
-  // Wait for the name to pop in (and the webfont to settle) before measuring.
-  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  const minDelay = new Promise((res) => setTimeout(res, 200));
-  const fontCap = new Promise((res) => setTimeout(res, 400)); // don't stall if fonts hang
-  Promise.all([minDelay, Promise.race([fontsReady, fontCap])]).then(start);
-
-  setTimeout(() => intro.remove(), 2100);
-}
-
-// Tag the start-here cards' links (each points at its post) for Substack's own stats.
-document.querySelectorAll(".start-card").forEach((card, i) => {
-  card.href = withUtm(card.getAttribute("href"), "home-start", "card-" + (i + 1));
-});
-
 // Point the Substack links (nav + book CTA) at the configured URL.
-if (CONFIG.substackUrl) {
+if (SUBSTACK_URL) {
   els.substackLinks.forEach((a) => {
     if (!a) return;
-    a.href = withUtm(CONFIG.substackUrl, "site", a.id || "link");
+    a.href = withUtm(SUBSTACK_URL, "site", a.id || "link");
   });
 }
 
 /* Newsletter signup: our own form hands the email to Substack's subscribe
    page (they confirm there). Counting the submit here is the one thing the
    old embed iframe could never tell us, which page earns subscribers. */
-document.querySelectorAll(".sub-form").forEach((form) => {
+document.querySelectorAll(".news-form").forEach((form) => {
   form.addEventListener("submit", () => {
     const where = (form.querySelector('[name="utm_content"]') || {}).value || location.pathname;
     track("subscribe-submit-" + where, "Newsletter signup");
@@ -368,7 +148,7 @@ if (chapterForm) {
       if (gate) gate.hidden = true;
       if (dl) dl.href = CONFIG.chapterPdf;
       const sub = document.getElementById("chapter-sub");
-      if (sub) sub.href = withUtm(CONFIG.substackUrl + "/subscribe?email=" + encodeURIComponent(email), "subscribe", "book-chapter-done");
+      if (sub) sub.href = withUtm(SUBSTACK_URL + "/subscribe?email=" + encodeURIComponent(email), "subscribe", "book-chapter-done");
       if (done) {
         done.hidden = false;
         done.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -549,43 +329,6 @@ if (inviteForm) {
   });
 }
 
-function fmtDate(dateStr) {
-  const d = new Date(dateStr);
-  if (isNaN(d)) return "";
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
-function excerpt(html, max = 180) {
-  // DOMParser builds an inert document: nothing in it loads or runs.
-  // Tags are dropped first, so only plain text (and entities like &amp;) is parsed.
-  const doc = new DOMParser().parseFromString(String(html || "").replace(/<[^>]*>?/g, " "), "text/html");
-  const text = (doc.body.textContent || "").replace(/\s+/g, " ").trim();
-  return text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
-}
-
-// Pull the first image out of a post's HTML to use as its preview.
-function firstImage(html) {
-  const m = (html || "").match(/<img[^>]+src="([^"]+)"/i);
-  return m ? sizeImage(m[1]) : "";
-}
-
-// Substack serves resizable image URLs (…,w_1456,…). Ask for a smaller
-// version so thumbnails load fast instead of pulling the full-size cover.
-function sizeImage(url, width = 480) {
-  return url.replace(/,w_\d+,/, `,w_${width},`);
-}
-
-// A stable key for a Substack image (its underlying S3 filename). Lets us tell
-// when a post's "cover" is really just the publication's profile picture, which
-// Substack uses as a filler enclosure for posts that have no image of their own.
-function imgKey(u) {
-  if (!u) return "";
-  let s = u;
-  try { s = decodeURIComponent(u); } catch (e) {}
-  const m = s.match(/images\/([^/?#]+)$/);
-  return m ? m[1] : s;
-}
-
 // How many posts to show, from the list's data-limit ("0" or missing = all).
 // Lets one app.js serve home (latest 3) + the full archive.
 function postLimit() {
@@ -609,50 +352,17 @@ function postCard(p) {
     ? `<div class="post-thumb"><img src="${img}" alt="${title}" loading="lazy" width="480" height="320" /></div>`
     : defaultCover(title);
   const campaign = (els.list && els.list.getAttribute("data-campaign")) || "home-latest";
-  const href = p.link ? escapeHtml(withUtm(p.link, campaign, "card")) : escapeHtml(CONFIG.substackUrl);
+  const href = p.link ? escapeHtml(withUtm(p.link, campaign, "card")) : escapeHtml(SUBSTACK_URL);
   return `
       <a class="post${img ? " has-thumb" : ""}" href="${href}" target="_blank" rel="noopener">
         ${thumb}
         <div class="post-body">
           <div class="post-meta">${fmtDate(p.pubDate)}</div>
           <h3 class="post-title">${title}</h3>
-          <p class="post-excerpt">${excerpt(p.content || p.description, 110)}</p>
+          <p class="post-excerpt">${escapeHtml(p.subtitle || excerpt(p.description))}</p>
           <span class="post-more">Read on Substack ↗</span>
         </div>
       </a>`;
-}
-
-let allPosts = [];
-
-/* Home: "Start here" essay cards. They ship pointing at the Substack archive
-   (so they work with no feed). When the feed loads, each card is matched to its
-   post by title and linked straight to it. A card marked data-optional whose
-   essay isn't in the feed is swapped for the newest essay not already shown. */
-const startCards = document.getElementById("start-cards");
-function normTitle(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
-function linkStartCards(posts) {
-  if (!startCards) return;
-  const cards = [...startCards.querySelectorAll(".start-card")];
-  const used = new Set();
-  const matches = cards.map((card) => {
-    const want = normTitle(card.dataset.title);
-    const post = posts.find((p) => { const have = normTitle(p.title); return have === want || have.includes(want) || want.includes(have); });
-    if (post) used.add(post);
-    return post;
-  });
-  cards.forEach((card, i) => {
-    let post = matches[i];
-    if (!post && card.hasAttribute("data-optional")) {
-      post = posts.find((p) => !used.has(p));
-      if (post) {
-        used.add(post);
-        card.querySelector(".start-tag").textContent = "Essay";
-        card.querySelector("h3").textContent = post.title;
-        card.querySelector("p").textContent = excerpt(post.content || post.description, 90);
-      }
-    }
-    if (post && post.link && post.link !== "#") card.href = withUtm(post.link, "home-start", "card-" + (i + 1));
-  });
 }
 
 // If a cover image can't be fetched, swap in the default cover instead of
@@ -674,12 +384,12 @@ function renderList(posts) {
   const shown = posts.slice(0, postLimit());
   // On the full archive, mark where the list crosses into an older year so a
   // long grid has some landmarks. The home page (limit 3) never needs them.
-  const years = new Set(shown.map((p) => new Date(p.pubDate).getFullYear()).filter((y) => !isNaN(y)));
+  const years = new Set(shown.map((p) => toDate(p.pubDate).getFullYear()).filter((y) => !isNaN(y)));
   const label = postLimit() === Infinity && years.size > 1;
   let lastYear = null;
   els.list.innerHTML = shown.map((p) => {
     let out = "";
-    const y = new Date(p.pubDate).getFullYear();
+    const y = toDate(p.pubDate).getFullYear();
     if (label && !isNaN(y) && y !== lastYear) {
       out += `<div class="post-year" aria-hidden="true">${y}</div>`;
       lastYear = y;
@@ -711,18 +421,47 @@ function renderFilters(posts) {
   });
 }
 
-function hasStaticPosts() { return !!(els.list && els.list.querySelector(".post")); }
+/* The essays written into the page: they carry Blake's own subtitles, and the feed
+   only reaches back 20 posts, so these are kept and the feed is added on top. */
+function readStaticPosts() {
+  if (!els.list) return [];
+  return [...els.list.querySelectorAll(".post")].map((a) => {
+    const text = (sel) => ((a.querySelector(sel) || {}).textContent || "").trim();
+    const img = a.querySelector(".post-thumb img");
+    return {
+      title: text(".post-title"),
+      link: a.href.split("?")[0],
+      pubDate: text(".post-meta"),
+      subtitle: text(".post-excerpt"),
+      image: img ? img.getAttribute("src") : "",
+      categories: [],
+    };
+  });
+}
+function mergePosts(fixed, live) {
+  const byKey = new Map(fixed.map((p) => [essayKey(p.link), p]));
+  live.forEach((p) => {
+    const have = byKey.get(essayKey(p.link));
+    byKey.set(essayKey(p.link), have
+      ? { ...p, ...have, image: have.image || p.image, categories: p.categories, subtitle: have.subtitle }
+      : p);
+  });
+  return [...byKey.values()].sort((a, b) => toDate(b.pubDate) - toDate(a.pubDate));
+}
 
-function render(posts) {
-  if (!els.list) return; // pages without a post list (Book, Reflect, About)
-  if (!posts.length) {
+let allPosts = [];
+function render(live) {
+  const fixed = readStaticPosts();
+  const known = new Set(fixed.map((p) => essayKey(p.link)));
+  allPosts = mergePosts(fixed, live);
+  if (!allPosts.length) {
     setState("Nothing here yet. New essays will show up here automatically.");
     return;
   }
   els.state.classList.add("hidden");
-  allPosts = posts;
-  renderFilters(posts);
-  renderList(posts);
+  renderFilters(allPosts);
+  // Nothing new since the page was built: leave the list alone, so nothing flickers.
+  if (!fixed.length || live.some((p) => !known.has(essayKey(p.link)))) renderList(allPosts);
   // Lists that opt in stay hidden until there is something to show.
   const reveal = els.list.closest("[data-reveal]");
   if (reveal) reveal.hidden = false;
@@ -735,333 +474,19 @@ function setState(msg, isError = false) {
   els.state.classList.toggle("error", isError);
 }
 
-async function fetchText(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("http " + res.status);
-  return res.text();
-}
-
-// Parse a Substack RSS XML string into our post shape.
-function parseFeedXml(xmlText) {
-  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-  if (doc.querySelector("parsererror")) throw new Error("xml parse error");
-  const chImg = doc.querySelector("channel > image > url");
-  const profileKey = imgKey(chImg ? chImg.textContent.trim() : "");
-  const items = Array.from(doc.querySelectorAll("item")).map((item) => {
-    const text = (sel) => {
-      const el = item.querySelector(sel);
-      return el ? el.textContent.trim() : "";
-    };
-    const encEl = item.getElementsByTagName("content:encoded")[0];
-    const content = encEl ? encEl.textContent : "";
-    let image = firstImage(content);
-    const encl = item.querySelector("enclosure");
-    const enclUrl = encl && encl.getAttribute("url");
-    // Use the enclosure only if it isn't just the publication's profile picture.
-    if (!image && enclUrl && imgKey(enclUrl) !== profileKey) image = sizeImage(enclUrl);
-    return {
-      title: text("title"),
-      link: text("link"),
-      pubDate: text("pubDate"),
-      description: text("description"),
-      content,
-      image,
-      categories: Array.from(item.querySelectorAll("category")).map((c) => c.textContent.trim()).filter(Boolean),
-    };
-  });
-  return { image: chImg ? chImg.textContent.trim() : "", posts: items };
-}
-
-// Substack endpoints have no CORS headers, so we route requests through a
-// public CORS proxy. Try a couple of live proxies (fresh, no heavy caching).
-async function fetchViaProxy(targetUrl) {
-  const enc = encodeURIComponent(targetUrl);
-  const bust = "&_=" + Date.now();
-  const proxies = [
-    "https://corsproxy.io/?url=" + enc + bust,
-    "https://api.allorigins.win/raw?url=" + enc + bust,
-  ];
-  let lastErr;
-  for (const proxy of proxies) {
-    try {
-      return await fetchText(proxy);
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr || new Error("all proxies failed");
-}
-
-function mapRss2json(data) {
-  const profileKey = imgKey((data.feed && data.feed.image) || "");
-  return {
-    image: (data.feed && data.feed.image) || "",
-    posts: data.items.map((it) => {
-      let image = (it.enclosure && it.enclosure.link) || "";
-      // Skip the filler profile picture; leave real covers.
-      image = image && imgKey(image) !== profileKey ? sizeImage(image) : "";
-      return {
-        title: it.title,
-        link: it.link,
-        pubDate: it.pubDate,
-        content: it.content,
-        description: it.description,
-        image,
-        categories: Array.isArray(it.categories) ? it.categories.filter(Boolean) : [],
-      };
-    }),
-  };
-}
-
-// Substack blocks datacenter IPs (Cloudflare), so the archive API and even the
-// raw feed return HTTP 403 to servers and most proxies. rss2json is the one
-// relay that reliably reaches Substack: with a (free) API key it returns the
-// whole feed; without one it's capped at ~10, so we also try live CORS proxies.
-async function loadFromSubstack(url) {
-  const feed = url.replace(/\/$/, "") + "/feed";
-  const enc = encodeURIComponent(feed);
-
-  // 1) rss2json WITH an API key, reliable, returns the full feed.
-  if (CONFIG.rssApiKey) {
-    try {
-      const api =
-        "https://api.rss2json.com/v1/api.json?rss_url=" + enc +
-        "&api_key=" + encodeURIComponent(CONFIG.rssApiKey) + "&count=50";
-      const data = await (await fetch(api)).json();
-      if (data.status === "ok" && data.items && data.items.length) return mapRss2json(data);
-    } catch (e) {
-      /* fall through */
-    }
-  }
-
-  // 2) Live CORS proxies + XML parse (full feed when they're reachable).
-  try {
-    const xml = await fetchViaProxy(feed);
-    const parsed = parseFeedXml(xml);
-    if (parsed.posts.length) return parsed;
-  } catch (e) {
-    /* fall through */
-  }
-
-  // 3) Last resort: rss2json without a key (capped at ~10 items).
-  const res = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + enc);
-  if (!res.ok) throw new Error("feed request failed");
-  const data = await res.json();
-  if (data.status !== "ok") throw new Error(data.message || "feed error");
-  return mapRss2json(data);
-}
-
-// Sample posts for local development only. They are never shown to real
-// visitors: add ?demo to the URL to see them.
-const SAMPLE_POSTS = [
-  {
-    title: "Why I Started Writing in Public",
-    link: "#",
-    pubDate: "2026-06-10",
-    categories: ["Intention"],
-    description:
-      "I kept a private notebook for years. Here's what changed when I started putting the messy drafts out where people could actually read them, and why it made the thinking sharper.",
-  },
-  {
-    title: "The Case for Doing Less, Better",
-    link: "#",
-    pubDate: "2026-05-22",
-    categories: ["Life", "Intention"],
-    description:
-      "Most of my best work came from the weeks I said no to almost everything. A short argument for narrowing your focus until it almost feels uncomfortable.",
-  },
-  {
-    title: "Notes on Building Small Things",
-    link: "#",
-    pubDate: "2026-05-01",
-    categories: ["Life"],
-    description:
-      "A scaffold you can actually look at beats a perfect plan you never ship. Some scattered thoughts on starting tiny and letting the shape reveal itself.",
-  },
-];
-
-/* Home signup: "Latest: <newest essay> · <date>", so the block shows the
-   newsletter is alive. Stays hidden if the feed fails. */
-function showLatest(post) {
-  const el = document.getElementById("sub-latest");
-  if (!el || !post || !post.link || post.link === "#") return;
-  el.innerHTML = `Latest: <a id="sub-latest-link" href="${escapeHtml(withUtm(post.link, "home-latest", "signup"))}" target="_blank" rel="noopener">${escapeHtml(post.title)}</a> · <span>${fmtDate(post.pubDate)}</span>`;
-  el.hidden = false;
-}
-
 async function init() {
-  // Only the Home and Writing pages list posts, plus the
-  // home start cards. Other pages need no feed at all.
-  if (!els.list && !startCards) return;
-  const demo = new URLSearchParams(location.search).has("demo");
-  if (!CONFIG.substackUrl || demo) {
-    setState("Demo mode, showing sample posts.");
-    render(SAMPLE_POSTS);
-    linkStartCards(SAMPLE_POSTS);
-    if (els.state) els.state.classList.remove("hidden"); // keep the demo note visible
-    return;
-  }
+  if (!els.list) return; // only Essays and 404 list essays here (Home does its own, in site.js)
+  const hasEssays = !!els.list.querySelector(".post");
   try {
-    // Pages that ship with essays already in the HTML keep showing them while
-    // (and if) the live feed loads, so there is no "Loading" flash and no empty page.
-    if (!hasStaticPosts()) setState("Loading the latest…");
-    const { posts: rawPosts } = await loadFromSubstack(CONFIG.substackUrl);
-    const posts = rawPosts.map(cleanPost).filter((p) => p.link);
-    render(posts);
-    linkStartCards(posts);
-    showLatest(posts[0]);
+    if (!hasEssays) setState("Loading the latest\u2026");
+    render(await loadEssays());
   } catch (err) {
     console.error(err);
     track("feed-error", "Substack feed failed");
-    // Never render placeholder articles to real visitors, point them at
-    // Substack instead, and the feed-error event above says it happened.
-    if (els.state && !hasStaticPosts()) {
-      els.state.innerHTML = `Latest posts are on <a href="${withUtm(CONFIG.substackUrl, "site", "feed-error")}" target="_blank" rel="noopener">Substack →</a>`;
-      els.state.classList.remove("hidden");
-      els.state.classList.remove("error");
+    if (els.state && !hasEssays) {
+      els.state.innerHTML = `Latest posts are on <a href="${withUtm(SUBSTACK_URL, "site", "feed-error")}" target="_blank" rel="noopener">Substack \u2192</a>`;
+      els.state.classList.remove("hidden", "error");
     }
   }
 }
-
-
-/* ------------------------------------------------------------
-   Home page motion. Everything here is decoration on top of a normal page:
-   with reduced motion, no IntersectionObserver or no script, the hero is a still
-   picture, the sheet and every section are simply visible.
-   - The figure scrolls up with the page, a little slower, so the white sheet climbs over him.
-   - He leans in slightly (never a full enlarge), the blue deepens, the heartbeat stretches.
-   - The headline pops in word by word when the sheet arrives; sections below rise into place.
-   - Tapping his face pulses the heartbeat. On desktop the figure follows the mouse a touch.
-   ------------------------------------------------------------ */
-function initHomeMotion() {
-  const hero = document.getElementById("hero");
-  const sheet = document.getElementById("sheet");
-  if (!hero || !sheet) return;
-
-  const prog = document.getElementById("prog");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canObserve = "IntersectionObserver" in window;
-  const $ = (id) => document.getElementById(id);
-  const face = $("face"), tilt = $("tilt"), pulser = $("pulser"), ring = $("ring"), beat = $("beat"),
-        wordmark = $("wordmark"), shade = $("shade"), badge = $("badge"), cue = $("cue"), avatar = $("home-avatar");
-  const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-
-  // Tap the face: pulse, ring, heartbeat burst (a small reward, not required for anything).
-  const faceImg = $("faceImg");
-  if (faceImg && !reduce) {
-    faceImg.addEventListener("click", () => {
-      pulser.classList.remove("pulse"); ring.classList.remove("go"); beat.classList.remove("fast");
-      void pulser.offsetWidth;
-      pulser.classList.add("pulse"); ring.classList.add("go"); beat.classList.add("fast");
-      track("home-face-tap", "Tapped the face");
-    });
-  }
-
-  if (reduce) return; // still hero, nothing hidden, nothing moving
-
-  // Split the headline into words so they can pop in one by one.
-  const title = $("home-title");
-  const words = [];
-  if (title) {
-    const split = (node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-            const w = document.createElement("span");
-            w.className = "w pp"; w.textContent = part; words.push(w); frag.appendChild(w);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) split(n);
-      });
-    };
-    split(title);
-  }
-  let pendingRev = [], revealIfPast = () => {};
-  const pops = [...words, ...sheet.querySelectorAll("[data-pop]")];
-  pops.forEach((el, i) => { el.classList.add("pp"); el.style.setProperty("--i", i); });
-
-  if (canObserve) {
-    document.documentElement.classList.add("js");
-    // Pop: when the sheet has risen about a quarter of the way up the screen.
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { sheet.classList.remove("pre"); io.disconnect(); }
-    }, { rootMargin: "0px 0px -24% 0px" });
-    io.observe(sheet);
-
-    // Rise: cards, panels and headings below the sheet ease up as they arrive.
-    const targets = [".start-card", ".talk", ".panel", ".speak-cta", ".signup", ".sec-head", ".home-quote", ".home-bio"];
-    targets.forEach((sel) => document.querySelectorAll(sel).forEach((el, i) => {
-      el.classList.add("rev"); el.style.setProperty("--i", i % 3);
-    }));
-    const rio = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const el = e.target;
-        el.classList.add("in"); rio.unobserve(el);
-        // Hand the element back to its normal styles (hover lift etc.) once it has landed.
-        setTimeout(() => el.classList.remove("rev", "in"), 1500);
-      });
-    }, { rootMargin: "0px 0px -12% 0px" });
-    document.querySelectorAll(".rev").forEach((el) => rio.observe(el));
-    // Anything already scrolled past (a deep link, a fast flick) must not stay hidden.
-    pendingRev = [...document.querySelectorAll(".rev")];
-    revealIfPast = () => {
-      if (!pendingRev.length) return;
-      pendingRev = pendingRev.filter((el) => {
-        if (!el.classList.contains("rev")) return false;
-        if (el.getBoundingClientRect().bottom < 0) { el.classList.add("in"); rio.unobserve(el); setTimeout(() => el.classList.remove("rev", "in"), 1500); return false; }
-        return !el.classList.contains("in");
-      });
-    };
-  }
-
-  // Scroll-linked motion.
-  let px = 0, py = 0, queued = false;
-  const render = () => {
-    queued = false;
-    const y = window.pageYOffset;
-    const hh = hero.offsetHeight || window.innerHeight;
-    const t = Math.min(y, hh), u = t / hh;
-    if (y < hh * 1.3) {
-      face.style.setProperty("--fy", t * 0.22 + "px");
-      face.style.setProperty("--fs", 1 + 0.06 * u);
-      wordmark.style.setProperty("--wy", t * 0.42 + "px");
-      wordmark.style.setProperty("--wx", -u * 5 + "vw");
-      wordmark.style.letterSpacing = -0.04 + 0.06 * u + "em";
-      wordmark.style.opacity = 1 - 0.55 * u;
-      beat.style.setProperty("--by", t * 0.32 + "px");
-      beat.style.setProperty("--bx", -u * 5 + "vw");
-      beat.style.setProperty("--bs", 1 + 0.55 * u);
-      shade.style.setProperty("--shade", 0.62 * u);
-      badge.style.transform = "translateX(" + -u * 60 + "px)";
-      badge.style.opacity = 1 - 1.5 * u;
-      cue.style.opacity = 1 - 3 * u;
-      const par = 1 - clamp(y / (hh * 0.4));
-      tilt.style.transform = "translate(" + px * 12 * par + "px," + py * 8 * par + "px) rotate(" + px * 0.6 * par + "deg)";
-    }
-    revealIfPast();
-    if (avatar) {
-      const a = clamp((y - hh * 0.72) / (hh * 0.2));
-      avatar.style.opacity = a; avatar.style.width = 40 * a + "px"; avatar.style.marginRight = -12 * (1 - a) + "px";
-    }
-    if (prog) {
-      const doc = document.documentElement.scrollHeight - window.innerHeight;
-      prog.style.setProperty("--p", doc > 0 ? clamp(y / doc) : 0);
-    }
-  };
-  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    const nx = (e.clientX / window.innerWidth - 0.5) * 2, ny = (e.clientY / window.innerHeight - 0.5) * 2;
-    px += (nx - px) * 0.5; py += (ny - py) * 0.5; schedule();
-  }, { passive: true });
-  render();
-}
-initHomeMotion();
-
 init();

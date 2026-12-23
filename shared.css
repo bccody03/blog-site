@@ -1,0 +1,90 @@
+/* Loaded last on every page: colors, header, newsletter, footer and page changes.
+   One place for anything that must look the same everywhere. */
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; } /* license: fonts/OFL-LICENSE.txt */
+:root {
+  --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --light: #F5F6F8;
+  --dark: #111318;
+  --muted: #3F4450;
+  --line: #D9DCE2;
+  --soft: #C4C8D2;
+  --footer: #9AA0AD;
+  --line-dark: #262A33;
+  /* Blue, by where it sits. All three pass the contrast guidelines in their own spot. */
+  --accent: #3F5CF0;          /* behind white text, and as text on light */
+  --accent-hover: #314CD6;
+  --accent-on-dark: #4D6BFF;  /* the accent on dark: large words, dots, lines */
+  --accent-tint: #8196FF;     /* small text on dark, where #4D6BFF is too dim to read */
+}
+
+/* Page to page: a short cross-fade, using the browser's own View Transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; animation-timing-function: ease; }
+}
+
+/* Asked for less motion: none anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Header */
+.top { color: var(--light); font-family: "Geist", system-ui, sans-serif; line-height: 1.6; }
+.top { position: absolute; left: 0; right: 0; top: 0; z-index: 20; }
+.top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--dark); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.top.stuck::before { opacity: 1; }
+.top.follows { position: fixed; transition: transform .3s ease; }
+.top.solid { position: sticky; background: var(--dark); border-bottom: 1px solid var(--line-dark); }
+.top.away { transform: translateY(-101%); }
+.top nav { max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; gap: 6px 32px; }
+.top .wordmark { margin-right: auto; padding: 10px 0; color: var(--light); font-weight: 900; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.top .wordmark span { color: var(--accent-on-dark); }
+.links { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.links a { position: relative; padding: 14px 0 12px; color: var(--light); text-decoration: none; }
+.links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 1px; background: var(--accent-on-dark); transform: scaleX(0); transform-origin: left center; transition: transform .3s ease; }
+.links a:hover::after, .links a:focus-visible::after, .links a[aria-current="page"]::after { transform: scaleX(1); }
+.nav-sub { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background-color .15s ease; }
+.nav-sub:hover { background: var(--accent-hover); }
+.top :focus-visible { outline-color: #fff; }
+
+/* Newsletter: the same block on every page */
+.news-band { background: var(--dark); color: var(--light); }
+main > .news-band:last-of-type { border-bottom: 1px solid var(--line-dark); }
+.news { max-width: 820px; margin: 0 auto; padding: 48px 24px 56px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+.news h2 { margin: 0; color: var(--light); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
+.news h2 span { display: block; color: var(--soft); font-weight: 600; text-wrap: balance; }
+.news-form { width: 100%; max-width: 560px; display: flex; flex-wrap: wrap; gap: 10px; }
+.news-form input[type="email"] { flex: 1 1 240px; min-width: 0; min-height: 52px; padding: 0 16px; border: 2px solid transparent; border-radius: 6px; background: var(--light); color: var(--dark); font: 500 16px "Geist", system-ui, sans-serif; }
+.news-form input[type="email"]:focus-visible { outline: 3px solid var(--accent-on-dark); outline-offset: 2px; }
+.news-form .btn { flex: 0 0 auto; min-height: 52px; padding: 0 26px; }
+.news-form .btn:focus-visible { outline-color: #fff; }
+.news .fine { margin: 0; font-size: 14px; color: var(--footer); }
+
+/* Footer */
+.foot { background: var(--dark); color: var(--footer); font-size: 14px; }
+.foot .wrap { max-width: 1200px; padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.foot a { padding: 10px 0; color: var(--footer); text-decoration: none; transition: color .15s ease; }
+.foot a:hover { color: var(--light); }
+.foot :focus-visible { outline-color: #fff; }
+
+@media (max-width: 760px) {
+  /* Row one: name and Subscribe. Row two: the five pages. */
+  .top nav { flex-wrap: wrap; padding: 8px 16px 2px; gap: 0 12px; }
+  .top .wordmark { padding: 8px 0; }
+  .nav-sub { padding: 0 14px; }
+  .links { order: 3; width: 100%; justify-content: space-between; gap: 6px; letter-spacing: .03em; }
+  .links a { padding: 11px 0 10px; }
+  .links a::after { bottom: 6px; }
+  .news { padding: 40px 20px 48px; }
+  .news-form .btn { flex: 1 1 100%; }
+  .foot .wrap { justify-content: center; text-align: center; }
+  .foot nav { justify-content: center; }
+}
+@media (max-width: 350px) { .links { letter-spacing: 0; font-size: 12px; } }
+/* Tablets: the same one-row header, a little tighter. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .top nav { gap: 6px 20px; }
+  .links { gap: 16px; letter-spacing: .08em; }
+}
