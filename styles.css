@@ -1,3 +1,5 @@
+/* Geist, served from this site (no third-party font requests). SIL Open Font License: fonts/OFL-LICENSE.txt */
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 :root {
   /* Two quiet colors + one loud one.
      Quiet: a clean off-white page and deep ink. Loud: cobalt, used only for the main button,
@@ -9,12 +11,12 @@
   --line: #D9DCE2;      /* borders, dividers */
   --navy: #111318;      /* dark panels: talk cards, gate card, default cover */
   --navy-2: #1b1e26;
-  --accent: #4D6BFF;    /* LOUD: cobalt */
-  --accent-hover: #3a57ec;
+  --accent: #3E5EFF;    /* LOUD: cobalt */
+  --accent-hover: #2F4DE0;
   --accent-soft: #D9DCE2;   /* borders and hover edges only, never text */
   --red-soft: #e8ecff;      /* quiet cobalt tint (name kept for old rules) */
   --on-navy: #C4C8D2;   /* body text on dark panels */
-  --on-accent-soft: #e6eaff; /* body text on cobalt */
+  --on-accent-soft: #ffffff; /* body text on cobalt */
   --danger: #c2252f;    /* error messages only */
   --hdr: 64px;
   --radius: 10px;
@@ -1472,3 +1474,6 @@ h1, h2, h3, .archive-title, .sec-title, .subscribe-title, .built-title { font-we
 
 /* Essays: room between the intro line and the first row of essays */
 .archive .post-list { margin-top: 32px; }
+
+/* Spam trap field: off-screen, skipped by keyboard and screen readers */
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
