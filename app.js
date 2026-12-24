@@ -36,6 +36,7 @@ const els = {
 };
 
 els.year.textContent = new Date().getFullYear();
+const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ------------------------------------------------------------
    Measurement. GoatCounter only counts pageviews out of the box; these
@@ -336,31 +337,31 @@ function postLimit() {
   return n > 0 ? n : Infinity;
 }
 
-// Default cover for posts with no image (or whose image fails to load): navy,
-// the red heartbeat line, and the title in Fraunces. Decorative, the title
+// Default cover for posts with no image (or whose image fails to load): dark,
+// a heartbeat line and the title. Decorative, the title
 // is repeated as text under it, so it's hidden from screen readers.
 const HEARTBEAT_SVG = '<svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L70 60 L90 20 L110 100 L130 8 L150 112 L170 40 L190 78 L215 60 L300 60 C330 60 340 40 370 40 C400 40 410 80 440 80 C470 80 480 45 510 45 C540 45 555 70 600 60" fill="none" stroke="#8fa1ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function defaultCover(escapedTitle) {
   return `<div class="post-thumb post-thumb-default" aria-hidden="true">${HEARTBEAT_SVG}<span class="post-cover-title">${escapedTitle}</span></div>`;
 }
 
-// Build the HTML for a single post card.
-function postCard(p) {
+// Build the HTML for a single post card. "lead" is the large one at the top of Essays.
+function postCard(p, lead) {
   const img = escapeHtml(p.image || "");
   const title = escapeHtml(p.title);
   const thumb = img
-    ? `<div class="post-thumb"><img src="${img}" alt="${title}" loading="lazy" width="480" height="320" /></div>`
+    ? `<div class="post-thumb"><img src="${img}" alt="" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} width="480" height="270" /></div>`
     : defaultCover(title);
   const campaign = (els.list && els.list.getAttribute("data-campaign")) || "home-latest";
   const href = p.link ? escapeHtml(withUtm(p.link, campaign, "card")) : escapeHtml(SUBSTACK_URL);
   return `
-      <a class="post${img ? " has-thumb" : ""}" href="${href}" target="_blank" rel="noopener">
+      <a class="post${lead ? " lead" : ""}" data-topic="${escapeHtml(p.topic || "")}" href="${href}" target="_blank" rel="noopener">
         ${thumb}
         <div class="post-body">
           <div class="post-meta">${fmtDate(p.pubDate)}</div>
           <h3 class="post-title">${title}</h3>
           <p class="post-excerpt">${escapeHtml(p.subtitle || excerpt(p.description))}</p>
-          <span class="post-more">Read on Substack ↗</span>
+          ${lead ? '<span class="post-more">Read the essay</span>' : ""}
         </div>
       </a>`;
 }
@@ -370,54 +371,68 @@ function postCard(p) {
 function swapBrokenCovers() {
   if (!els.list || els.list.dataset.coverGuard) return;
   els.list.dataset.coverGuard = "1";
-  els.list.addEventListener("error", (e) => {
-    const img = e.target;
+  const swap = (img) => {
     if (!img || img.tagName !== "IMG" || !img.closest(".post-thumb")) return;
-    img.closest(".post-thumb").outerHTML = defaultCover(escapeHtml(img.alt));
-  }, true);
+    img.closest(".post-thumb").outerHTML = defaultCover(escapeHtml(img.closest(".post").querySelector(".post-title").textContent));
+  };
+  els.list.addEventListener("error", (e) => swap(e.target), true);
+  // The first picture can fail before this script runs.
+  els.list.querySelectorAll("img").forEach((img) => { if (img.complete && !img.naturalWidth && img.loading !== "lazy") swap(img); });
 }
 
-swapBrokenCovers(); // also guards essays that ship in the HTML
+swapBrokenCovers();
 
 function renderList(posts) {
-  swapBrokenCovers();
-  const shown = posts.slice(0, postLimit());
-  // On the full archive, mark where the list crosses into an older year so a
-  // long grid has some landmarks. The home page (limit 3) never needs them.
-  const years = new Set(shown.map((p) => toDate(p.pubDate).getFullYear()).filter((y) => !isNaN(y)));
-  const label = postLimit() === Infinity && years.size > 1;
-  let lastYear = null;
-  els.list.innerHTML = shown.map((p) => {
-    let out = "";
-    const y = toDate(p.pubDate).getFullYear();
-    if (label && !isNaN(y) && y !== lastYear) {
-      out += `<div class="post-year" aria-hidden="true">${y}</div>`;
-      lastYear = y;
-    }
-    return out + postCard(p);
-  }).join("");
+  const full = postLimit() === Infinity;
+  els.list.innerHTML = posts.slice(0, postLimit()).map((p, i) => postCard(p, full && i === 0)).join("");
 }
 
-/* Topic chips on the archive. Built from whatever categories the posts carry
-   in the feed; if they carry none, the row stays empty and hidden. Filtering
-   is client-side only, it changes what's shown, not the URL. */
-function renderFilters(posts) {
-  const box = document.getElementById("post-filters");
-  if (!box) return;
-  const counts = new Map();
-  posts.forEach((p) => (p.categories || []).forEach((c) => counts.set(c, (counts.get(c) || 0) + 1)));
-  const cats = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
-  if (cats.length < 2) { box.innerHTML = ""; return; }
-  box.innerHTML =
-    `<button type="button" class="cat active" data-cat="">All</button>` +
-    cats.map((c) => `<button type="button" class="cat" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
-  box.addEventListener("click", (e) => {
+/* Essays page: topic buttons, the newest essay large, and a first helping of the rest
+   with a button for all of them. It only shows and hides what is already on the page,
+   so without this script every essay is simply there. */
+const TOPICS = ["Overthinking", "Discipline", "Hard seasons", "Letting go", "Life"];
+const FIRST_LOOK = 13; // the large one, then four rows of three
+const shelf = { box: document.getElementById("post-filters"), all: document.getElementById("post-all"), count: document.getElementById("post-count"), topic: "", open: false };
+function arrange() {
+  if (!shelf.box || !els.list) return;
+  const cards = [...els.list.querySelectorAll(".post")];
+  const match = (c) => !shelf.topic || c.dataset.topic === shelf.topic;
+  cards.forEach((c, i) => {
+    c.classList.toggle("lead", !shelf.topic && i === 0);
+    c.hidden = !match(c) || (!shelf.topic && !shelf.open && i >= FIRST_LOOK);
+  });
+  shelf.all.hidden = !!shelf.topic || shelf.open || cards.length <= FIRST_LOOK;
+  shelf.all.textContent = "Show all " + cards.length + " essays";
+  return cards.filter(match).length;
+}
+if (shelf.box && els.list) {
+  const used = new Set([...els.list.querySelectorAll(".post")].map((c) => c.dataset.topic));
+  shelf.box.innerHTML = ["", ...TOPICS.filter((t) => used.has(t))]
+    .map((t) => `<button type="button" class="cat" data-cat="${t}" aria-pressed="${!t}">${t || "All"}</button>`).join("");
+  arrange();
+  let timer = 0;
+  shelf.box.addEventListener("click", (e) => {
     const chip = e.target.closest(".cat");
-    if (!chip) return;
-    box.querySelectorAll(".cat").forEach((c) => c.classList.toggle("active", c === chip));
-    const cat = chip.dataset.cat;
-    renderList(cat ? allPosts.filter((p) => (p.categories || []).includes(cat)) : allPosts);
-    track("archive-filter-" + (cat || "all"), "Archive filter: " + (cat || "all"));
+    if (!chip || chip.dataset.cat === shelf.topic) return;
+    shelf.topic = chip.dataset.cat;
+    shelf.box.querySelectorAll(".cat").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    track("archive-filter-" + (shelf.topic || "all"), "Archive filter: " + (shelf.topic || "all"));
+    const show = () => {
+      const n = arrange();
+      els.list.classList.remove("swap");
+      shelf.count.textContent = n + (n === 1 ? " essay" : " essays");
+    };
+    clearTimeout(timer);
+    if (lessMotion) return show();
+    els.list.classList.add("swap");
+    timer = setTimeout(show, 180);
+  });
+  shelf.all.addEventListener("click", () => {
+    const next = els.list.querySelectorAll(".post")[FIRST_LOOK];
+    shelf.open = true;
+    arrange();
+    if (next) next.focus({ preventScroll: true }); // keyboards carry on where the list grew
+    track("archive-show-all", "Archive: show all");
   });
 }
 
@@ -434,7 +449,7 @@ function readStaticPosts() {
       pubDate: text(".post-meta"),
       subtitle: text(".post-excerpt"),
       image: img ? img.getAttribute("src") : "",
-      categories: [],
+      topic: a.dataset.topic || "",
     };
   });
 }
@@ -443,8 +458,8 @@ function mergePosts(fixed, live) {
   live.forEach((p) => {
     const have = byKey.get(essayKey(p.link));
     byKey.set(essayKey(p.link), have
-      ? { ...p, ...have, image: have.image || p.image, categories: p.categories, subtitle: have.subtitle }
-      : p);
+      ? { ...p, ...have, image: have.image || p.image }
+      : { ...p, topic: (p.categories || []).find((c) => TOPICS.includes(c)) || "" });
   });
   return [...byKey.values()].sort((a, b) => toDate(b.pubDate) - toDate(a.pubDate));
 }
@@ -459,9 +474,11 @@ function render(live) {
     return;
   }
   els.state.classList.add("hidden");
-  renderFilters(allPosts);
   // Nothing new since the page was built: leave the list alone, so nothing flickers.
-  if (!fixed.length || live.some((p) => !known.has(essayKey(p.link)))) renderList(allPosts);
+  if (!fixed.length || live.some((p) => !known.has(essayKey(p.link)))) {
+    renderList(allPosts);
+    arrange();
+  }
   // Lists that opt in stay hidden until there is something to show.
   const reveal = els.list.closest("[data-reveal]");
   if (reveal) reveal.hidden = false;
@@ -490,3 +507,55 @@ async function init() {
   }
 }
 init();
+
+/* Book page: the book turns toward the mouse; on a phone it turns a little as you scroll. */
+(function () {
+  const book = document.querySelector(".b3");
+  if (!book || lessMotion) return;
+  const stage = document.querySelector(".phead-book");
+  const rest = { x: 4, y: -28 };
+  const at = { ...rest };
+  let to = { ...rest }, raf = 0;
+  const step = () => {
+    at.x += (to.x - at.x) * 0.1;
+    at.y += (to.y - at.y) * 0.1;
+    book.style.setProperty("--rx", at.x.toFixed(2) + "deg");
+    book.style.setProperty("--ry", at.y.toFixed(2) + "deg");
+    raf = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.05 ? requestAnimationFrame(step) : 0;
+  };
+  const turn = (x, y) => { to = { x, y }; if (!raf) raf = requestAnimationFrame(step); };
+  stage.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = book.parentElement.getBoundingClientRect();
+    const near = (v) => Math.max(-1, Math.min(1, v));
+    turn(rest.x - 9 * near((e.clientY - r.top - r.height / 2) / 320), rest.y + 20 * near((e.clientX - r.left - r.width / 2) / 560));
+  });
+  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") turn(rest.x, rest.y); });
+  if (window.matchMedia("(hover: none)").matches) {
+    window.addEventListener("scroll", () => turn(rest.x, Math.min(-8, rest.y + window.scrollY / 14)), { passive: true });
+  }
+})();
+
+/* Book page: a line along the header that fills as you read the chapter. */
+(function () {
+  const text = document.querySelector(".excerpt-free");
+  const top = document.querySelector(".top");
+  if (!text || !top) return;
+  const line = document.createElement("div");
+  line.className = "readline";
+  line.setAttribute("aria-hidden", "true");
+  top.appendChild(line);
+  let waiting = false;
+  const draw = () => {
+    waiting = false;
+    const r = text.getBoundingClientRect();
+    const eye = window.innerHeight * 0.6; // roughly the line being read
+    const done = Math.max(0, Math.min(1, (eye - r.top) / r.height));
+    line.style.transform = "scaleX(" + done.toFixed(4) + ")";
+    line.classList.toggle("on", done > 0 && r.bottom > 0);
+  };
+  const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } };
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", ask);
+  draw();
+})();

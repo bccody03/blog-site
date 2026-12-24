@@ -72,10 +72,10 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=61" />
-  <link rel="stylesheet" href="shared.css?v=61" />
-  <script src="feed.js?v=61" defer></script>
-  <script src="app.js?v=61" defer></script>
+  <link rel="stylesheet" href="styles.css?v=63" />
+  <link rel="stylesheet" href="shared.css?v=63" />
+  <script src="feed.js?v=63" defer></script>
+  <script src="app.js?v=63" defer></script>
   <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="plain">
@@ -95,22 +95,29 @@
   </header>
 
   <main class="plain-main" id="main">
-    <div class="wrap wrap-reading">
-      <section id="book" class="book book-page">
-        <div class="book-intro">
-          <!-- Type-only cover until there is real cover art. -->
-          <div class="book-cover" role="img" aria-label="Cover of Aligned, Lead with Love, Live with Intention, by Blake Cody">
-            <span class="bc-title">Aligned</span>
-            <span class="bc-sub">Lead with love,<br />live with intention</span>
-            <span class="bc-by">Blake Cody</span>
-          </div>
-          <div>
-        <p class="eyebrow">The book</p>
-        <h1 class="book-title">Aligned <span class="book-subtitle">Lead with Love, Live with Intention</span></h1>
-        <p class="book-blurb"><em>Aligned</em> is a field guide for anyone rebuilding after heartbreak and trying to become someone they're proud of. Written straight from inside the work. No guru act. No fluff.</p>
+    <section class="phead phead-book">
+      <div class="wrap phead-in">
+        <div class="phead-text">
+          <p class="label">The book</p>
+          <h1>Aligned <span>Lead with Love, Live with Intention</span></h1>
+          <p class="phead-lede"><em>Aligned</em> is a field guide for anyone rebuilding after heartbreak and trying to become someone they're proud of. Written straight from inside the work. No guru act. No fluff.</p>
+          <div class="phead-go">
+            <a class="btn" href="#chapter-1" data-track="cta-book-read">Read Chapter 1</a>
+            <p class="phead-note">Being written now</p>
           </div>
         </div>
+        <!-- Type-only cover until there is real cover art. Built as a small 3D box; app.js turns it toward the mouse. -->
+        <div class="book3d" role="img" aria-label="Cover of Aligned, Lead with Love, Live with Intention, by Blake Cody">
+          <div class="b3">
+            <span class="b3-back"></span><span class="b3-pages"></span><span class="b3-top"></span><span class="b3-foot"></span>
+            <span class="b3-cover"><b>Aligned</b><i>Lead with love,<br />live with intention</i><small>Blake Cody</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <div class="wrap wrap-reading">
+      <section id="book" class="book book-page">
         <!-- The three-part structure, set as labelled items rather than a
              comma list buried in a paragraph. -->
         <ol class="book-parts" aria-label="The three parts of Aligned">
@@ -133,7 +140,7 @@
              .excerpt-free shows the opening to everyone. The gate below
              collects an email and then delivers the chapter PDF (see app.js).
              ============================================================ -->
-        <div class="excerpt">
+        <div class="excerpt" id="chapter-1">
           <h2 class="excerpt-label">Read the opening of Chapter 1 for free</h2>
 
           <div class="excerpt-free">

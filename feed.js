@@ -45,9 +45,11 @@ function toDate(s) {
   const t = String(s || "");
   return new Date(/^\d{4}-\d\d-\d\d \d/.test(t) ? t.replace(" ", "T") + "Z" : t);
 }
+// The day it went up where Blake is, whatever time zone the reader is in.
 function fmtDate(s) {
+  if (/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(s)) return s; // already written out in the page
   const d = toDate(s);
-  return isNaN(d) ? "" : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return isNaN(d) ? "" : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Detroit" });
 }
 
 // Plain text from feed HTML. Block tags become a space so paragraphs never run
