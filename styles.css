@@ -169,7 +169,6 @@ body {
 
 /* ================= Speaking page ================= */
 .speak-page { padding-bottom: 56px; }
-.speak-intro { font-size: 1.1rem; color: var(--ink-soft); max-width: 38em; margin: 0 0 32px; }
 .invite { margin-top: 40px; }
 .invite-form { max-width: 720px; }
 .invite-form .reflect-row + .reflect-row { margin-top: 12px; }
@@ -182,27 +181,6 @@ body {
 .book {
   padding: 64px 0 56px;
   border-bottom: 1px solid var(--line);
-}
-.book-title {
-  font-family: var(--serif);
-  font-size: clamp(2rem, 5vw, 2.8rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  margin: 10px 0 16px;
-}
-/* The subtitle sits inside the H1 (so the heading carries the full title)
-   but keeps its own, smaller look. */
-.book-subtitle {
-  display: block;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--accent);
-  margin: 6px 0 0;
 }
 .book-links {
   margin: 28px 0 0;
@@ -423,19 +401,6 @@ body {
 @media (min-width: 700px) {
   .post-list-home { grid-template-columns: repeat(3, 1fr); }
 }
-/* Archive: a year marker whenever the list crosses into an older year */
-.post-year {
-  grid-column: 1 / -1;
-  font-family: var(--serif);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  padding-top: 8px;
-  margin-bottom: -14px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.post-year:first-child { border-top: 0; padding-top: 0; }
 
 .post {
   display: flex;
@@ -448,8 +413,8 @@ body {
 .post-thumb {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 2;
-  border-radius: 12px;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--line);
   margin-bottom: 14px;
@@ -522,19 +487,6 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* The per-card line is deliberately quiet — the whole card is the link, and
-   the one accent-coloured arrow in the section is "See all articles". It
-   sits on the card's bottom edge (margin-top: auto) so a row lines up. */
-.post-more {
-  display: inline-block;
-  margin-top: auto;
-  padding-top: 12px;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-  font-weight: 500;
-  transition: color 0.15s ease;
-}
-.post:hover .post-more { color: var(--accent); }
 
 /* App Store badge (Apple's official artwork) — reused on Home and About */
 .appstore-badge {
@@ -549,7 +501,6 @@ body {
 .reflect-page { padding-top: 8px; border-bottom: none; }
 .book-page .eyebrow + .eyebrow,
 .reflect-page .eyebrow + .eyebrow { margin-top: 14px; }
-.about-page .about-stack { margin-top: 16px; }
 .archive .eyebrow a,
 .book-page .eyebrow a,
 .reflect-page .eyebrow a,
@@ -585,21 +536,6 @@ body {
 .reflect-section {
   padding: 64px 0 56px;
   border-bottom: 1px solid var(--line);
-}
-.reflect-free { color: var(--accent); }
-.reflect-title {
-  font-family: var(--serif);
-  font-size: clamp(2rem, 5vw, 2.8rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  margin: 10px 0 14px;
-}
-.reflect-intro {
-  font-size: 1.1rem;
-  color: var(--ink-soft);
-  max-width: 36em;
-  margin: 0 0 28px;
 }
 
 :is(.reflect-form, .invite-form) {
@@ -752,7 +688,7 @@ body {
 .policy-updated { font-size: 0.85rem; color: var(--ink-soft); margin: 24px 0 0; }
 
 /* 404: the "start with something recent" list */
-.notfound-recent { margin-top: 40px; }
+.notfound-recent { margin-top: 0; }
 .notfound-more { margin: 28px 0 0; }
 
 /* About */
@@ -774,7 +710,6 @@ body {
 .about-text p + p { margin-top: 12px; }
 .about-text a:not(.btn) { color: var(--accent); font-weight: 600; text-decoration: none; }
 .about-text a:not(.btn):hover { text-decoration: underline; }
-.about-page .about { gap: clamp(28px, 5vw, 56px); }
 
 /* What I've built — showcase on the About page, starting with the app */
 .built { padding: 40px 0 8px; border-top: 1px solid var(--line); margin-top: 24px; }
@@ -832,28 +767,11 @@ body.plain { background: var(--bg); }
 .plain-main {
   background: var(--bg);
   min-height: 100vh;
-  padding-top: 88px;
 }
 .archive { padding: 8px 0 56px; }
 .archive .eyebrow { margin-bottom: 18px; }
 .archive .eyebrow a { color: var(--accent); text-decoration: none; }
 .archive .eyebrow a:hover { text-decoration: underline; }
-.archive-title {
-  font-family: var(--serif);
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin: 0 0 12px;
-}
-.archive-sub {
-  font-family: var(--sans);
-  font-size: 1.1rem;
-  font-weight: 400;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  margin: 0 0 8px;
-}
 
 /* Privacy page — nothing but prose, so: a reading measure (~62 characters),
    a hairline above each section with more space above than below, and one
@@ -866,6 +784,7 @@ body.plain { background: var(--bg); }
   padding-top: 22px;
   border-top: 1px solid var(--line);
 }
+.privacy h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .privacy p, .privacy li { color: var(--ink-soft); max-width: 62ch; }
 .privacy a { color: var(--accent); }
 .privacy-action {
@@ -914,7 +833,6 @@ body.plain { background: var(--bg); }
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   .post-list { gap: 24px 18px; }
-  .post-thumb { aspect-ratio: 2 / 1; }
   .about { flex-direction: column; align-items: center; text-align: center; }
   .about p { margin: 0 auto; }
   .about-page .about-actions { justify-content: center; }
@@ -927,15 +845,6 @@ body.plain { background: var(--bg); }
   .chapter-form { flex-direction: column; }
   .book-parts li { grid-template-columns: 1fr; grid-template-areas: "num" "name" "desc"; row-gap: 2px; }
   .book-part-num { padding-top: 0; }
-
-  /* Archive on a phone: compact rows instead of a stack of tall image cards */
-  .plain .post-list:not(.post-list-home) { gap: 0; }
-  .plain .post-list:not(.post-list-home) .post {
-    padding: 18px 0;
-    border-top: 1px solid var(--line);
-  }
-  .plain .post-list:not(.post-list-home) .post-thumb { display: none; }
-  .plain .post-list:not(.post-list-home) .post-year { margin-bottom: 0; padding-top: 24px; border-top: 0; }
 }
 
 .about-text a.btn { color: #fff; }
@@ -977,8 +886,6 @@ body.plain { background: var(--bg); }
 .about-candid figcaption { margin-top: 10px; font-size: 0.85rem; color: var(--ink-soft); }
 
 /* Speaking: formats line, bio + headshot, video slot */
-.speak-formats { margin: -12px 0 28px; color: var(--ink-soft); font-size: 0.98rem; }
-.speak-formats strong { color: var(--ink); }
 .speak-bio { display: flex; gap: clamp(24px, 4vw, 44px); align-items: center; margin: 0 0 40px; }
 .speak-portrait { width: clamp(180px, 22%, 240px); }
 .speak-bio-body { flex: 1; min-width: 0; }
@@ -1001,7 +908,6 @@ body.plain { background: var(--bg); }
 .post-meta,
 .built-card-sub,
 .excerpt-label,
-.reflect-free,
 .book-part-num { color: var(--ink-soft); }
 .about-text a:not(.btn),
 .reflect-links a,
@@ -1021,7 +927,6 @@ body.plain { background: var(--bg); }
   text-decoration-thickness: 1.5px;
 }
 .nav a.active { box-shadow: inset 0 -2px 0 var(--ink); }
-.post:hover .post-title, .post:hover .post-more { color: var(--ink); }
 .talk-num { color: #9fb0ff; }
 .cat.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .cat:hover { border-color: var(--ink); color: var(--ink); }
@@ -1038,8 +943,7 @@ body.plain { background: var(--bg); }
 }
 
 /* Site-wide system: Geist, squared uppercase buttons, heavy headings */
-h1, h2, h3, .archive-title, .built-title { font-weight: 800; letter-spacing: -0.02em; }
-.archive-title { font-weight: 900; }
+h1, h2, h3, .built-title { font-weight: 800; letter-spacing: -0.02em; }
 .btn { border-radius: 6px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; font-size: 14px; }
 .nav a { text-transform: uppercase; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; }
 .signup { border-radius: 10px; }
@@ -1050,10 +954,8 @@ h1, h2, h3, .archive-title, .built-title { font-weight: 800; letter-spacing: -0.
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 6px; font-weight: 700; }
 .skip:focus { top: 12px; }
 
-.plain-main { padding-top: 56px; }
 
 /* Headings, corners, inputs */
-.plain h1, .reflect-title, .book-title { font-weight: 900; letter-spacing: -0.02em; }
 .plain input[type="email"], .plain input[type="text"], .plain textarea { border-radius: 6px; }
 .btn:active { transform: scale(.98); }
 
@@ -1062,50 +964,121 @@ h1, h2, h3, .archive-title, .built-title { font-weight: 800; letter-spacing: -0.
 .about-portrait img { filter: grayscale(1) contrast(1.04) brightness(1.1); transition: filter .3s ease; }
 @media (hover: hover) { .about-portrait:hover img { filter: grayscale(0) contrast(1.04) brightness(1.06); } }
 
-@media (max-width: 760px) { .plain-main { padding-top: 36px; }
-}
 
-/* Essays: room between the intro line and the first row of essays */
-.archive .post-list { margin-top: 32px; }
 
 /* Spam trap field: off-screen, skipped by keyboard and screen readers */
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
 
-/* Book: type-only cover. Every line of type sits on one blue rule: aligned. */
-.book-intro { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center; margin-bottom: 36px; }
-.book-intro .book-blurb { margin-bottom: 0; text-wrap: pretty; }
-.book-cover { position: relative; aspect-ratio: 2 / 3; padding: 24px 16px 20px 32px; display: flex; flex-direction: column; background: var(--navy); color: #fff; border-radius: 4px; }
-.book-cover::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: #4D6BFF; }
-.bc-title { font-size: 31px; font-weight: 900; line-height: 1; letter-spacing: -.03em; text-transform: uppercase; }
-.bc-sub { margin-top: 10px; font-size: 12px; line-height: 1.45; color: var(--on-navy); }
-.bc-by { margin-top: auto; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
 /* Speaking: the form sits in the middle, no empty half beside it */
 .invite-form, .invite .reflect-thanks { max-width: 720px; margin-inline: auto; }
 
-/* About: portrait, words, and the U.S. Open photo side by side */
-.about-page .about { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 250px); grid-template-areas: "me text golf"; gap: 40px; padding: 40px 0; align-items: start; }
+/* About: words beside the U.S. Open photo */
+.about-page .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); grid-template-areas: "text golf"; gap: clamp(28px, 6vw, 88px); margin: 0; padding: 0; align-items: start; }
+.about-page .about-text p { max-width: 38em; font-size: 1.08rem; }
 .built { padding-bottom: 72px; }
-.about-page .about-portrait { grid-area: me; width: 100%; }
 .about-page .about-text { grid-area: text; }
 .about-page .about-candid { grid-area: golf; margin: 0; padding: 0; }
-@media (max-width: 1080px) {
-  .about-page .about { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "me golf" "text text"; gap: 28px 24px; }
-  .about-page .about-candid img, .about-page .about-portrait { aspect-ratio: 4 / 4.4; }
-  .about-page .about-text p { max-width: 40em; }
-}
 @media (max-width: 760px) {
-  .about-page .about { text-align: left; gap: 24px 12px; padding: 24px 0; }
+  .about-page .about { grid-template-columns: 1fr; grid-template-areas: "text" "golf"; text-align: left; }
   .about-page .about p { margin-inline: 0; }
   .about-page .about-actions { justify-content: flex-start; }
-  .book-intro { grid-template-columns: 136px 1fr; grid-template-rows: auto 1fr auto; gap: 0 20px; align-items: start; }
-  .book-intro > div:not(.book-cover) { display: contents; }
-  .book-intro .eyebrow { align-self: end; margin: 0; }
-  .book-cover { grid-row: 1 / 3; padding: 18px 10px 16px 24px; }
-  .book-cover::before { left: 13px; }
-  .book-intro .book-title { margin: 6px 0 0; }
-  .book-intro .book-blurb { grid-column: 1 / -1; margin-top: 24px; }
-  .bc-title { font-size: 21px; }
-  .bc-sub { font-size: 10px; }
-  .bc-by { font-size: 9px; }
+}
+
+/* ---- The opening of every inner page -------------------------------------
+   The same dark stage as the homepage: big title, key words in blue. */
+.phead { position: relative; overflow: hidden; color: var(--light); background: radial-gradient(ellipse 60% 120% at 92% 0%, #3a3e48 0%, rgba(17, 19, 24, 0) 72%), var(--dark); }
+.phead .phead-in { padding-top: clamp(56px, 7.5vw, 104px); padding-bottom: clamp(52px, 7vw, 96px); }
+.phead-text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.phead h1 { margin: 0; max-width: 13em; font-size: clamp(42px, 6.2vw, 80px); line-height: 1; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; }
+.phead h1 span { display: block; color: var(--accent-on-dark); }
+.phead .wrap-reading h1 { font-size: clamp(40px, 5.6vw, 66px); }
+.phead .label { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-tint); }
+.phead-lede { margin: 0; max-width: 33em; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+.phead-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 8px; }
+.phead-go .btn { min-height: 50px; padding-inline: 26px; }
+.phead-note { margin: 0; font-size: 15px; color: var(--soft); }
+.phead :focus-visible { outline-color: #fff; }
+.phead-small .phead-in { padding-top: clamp(44px, 5vw, 64px); padding-bottom: clamp(36px, 4vw, 52px); }
+.phead + .wrap > section:first-child { padding-top: clamp(40px, 5vw, 64px); }
+
+/* About: the homepage photo stands in the band and fades into it. */
+.phead-me { background: radial-gradient(ellipse min(46vw, 720px) 88% at calc(50% + min(23vw, 330px)) 42%, #666a73 0%, #2e3139 48%, rgba(17, 19, 24, 0) 100%), var(--dark); }
+.phead-me .phead-in { position: relative; min-height: clamp(430px, 42vw, 560px); display: flex; align-items: center; }
+.phead-me .phead-text { position: relative; z-index: 1; max-width: 56%; }
+.phead-me h1 { font-size: clamp(42px, 5.6vw, 74px); }
+.phead-photo { position: absolute; right: 0; top: 28px; bottom: -24px; -webkit-mask-image: linear-gradient(#000 62%, transparent 95%); mask-image: linear-gradient(#000 62%, transparent 95%); }
+.phead-photo img { display: block; height: 100%; width: auto; max-width: none; filter: grayscale(1) contrast(1.04) brightness(1.18); transition: filter .4s ease; }
+@media (hover: hover) { .phead-photo:hover img { filter: grayscale(0) contrast(1.04) brightness(1.1); } }
+
+/* The book as an object. app.js nudges --rx and --ry so it turns toward the mouse. */
+.phead-book { background: radial-gradient(ellipse min(40vw, 620px) 74% at calc(50% + min(26vw, 380px)) 48%, #767b86 0%, #363a44 50%, rgba(17, 19, 24, 0) 100%), var(--dark); }
+.phead-book .phead-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; align-items: center; }
+.phead-book h1 { font-size: clamp(64px, 9.4vw, 128px); line-height: .9; text-transform: uppercase; }
+.phead-book h1 span { margin-top: 16px; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-transform: none; }
+.book3d { --w: clamp(220px, 23vw, 292px); --d: 38px; --in: calc(var(--d) - 5px); justify-self: center; perspective: 1300px; padding: 8px 0 30px; }
+.b3 { position: relative; width: var(--w); aspect-ratio: 2 / 3; transform-style: preserve-3d; transform: rotateX(var(--rx, 4deg)) rotateY(var(--ry, -28deg)); }
+.b3 > span { position: absolute; display: block; }
+.b3-cover, .b3-back { inset: 0; border-radius: 3px 5px 5px 3px; background: linear-gradient(100deg, #0c0e12 0%, #20242d 5%, #15181f 9%, #171a21 60%, #1f232c 100%); }
+.b3-back { transform: translateZ(calc(var(--d) / -2)); box-shadow: 0 0 60px 14px rgba(8, 9, 12, .55); }
+.b3-cover { transform: translateZ(calc(var(--d) / 2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); color: #fff; text-align: left; }
+.b3-cover::before { content: ""; position: absolute; left: 13%; top: 0; bottom: 0; width: 3px; background: var(--accent-on-dark); }
+.b3-cover > * { position: absolute; left: 21%; font-style: normal; }
+.b3-cover b { top: 9%; font-size: calc(var(--w) * .158); line-height: 1; font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; }
+.b3-cover i { top: 22%; font-size: calc(var(--w) * .062); line-height: 1.4; color: var(--soft); }
+.b3-cover small { bottom: 7%; font-size: calc(var(--w) * .052); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+/* Page edges: right side, top and bottom. A little thinner than the book (--in), so they never poke through the covers. */
+.b3-pages { top: 5px; bottom: 5px; left: calc(100% - 5px - var(--in) / 2); width: var(--in); transform: rotateY(90deg); background: repeating-linear-gradient(90deg, #f4f2ec 0 2px, #d6d3ca 2px 3px); }
+.b3-top, .b3-foot { left: 4px; right: 5px; height: var(--in); background: repeating-linear-gradient(0deg, #e9e7e0 0 2px, #c9c6bd 2px 3px); }
+.b3-top { top: calc(5px - var(--in) / 2); transform: rotateX(90deg); }
+.b3-foot { bottom: calc(5px - var(--in) / 2); transform: rotateX(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .phead h1 { animation: titleIn .6s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .b3 { animation: bookIn 1.1s cubic-bezier(.22, 1, .36, 1) backwards; }
+  @keyframes titleIn { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes bookIn { from { opacity: 0; transform: rotateX(8deg) rotateY(-82deg); } }
+}
+/* How far through the chapter you are: a blue line along the foot of the header. */
+.readline { position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--accent-on-dark); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.readline.on { opacity: 1; }
+
+/* ---- Essays --------------------------------------------------------------- */
+.post-filters { margin: 0 0 32px; }
+.post-filters .cat { padding: 0 18px; border: 2px solid var(--line); background: transparent; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.post-filters .cat:hover { border-color: var(--ink); }
+.post-filters .cat[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.archive .post-list { margin-top: 0; transition: opacity .18s ease; }
+.post-list.swap { opacity: 0; }
+.post[hidden] { display: none; }
+.post-more { display: none; }
+/* The newest essay, large. */
+.post.lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; margin-bottom: 18px; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
+.post.lead .post-thumb { margin: 0; }
+.post.lead .post-meta::before { content: "Newest · "; color: var(--accent); }
+.post.lead .post-title { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; font-weight: 900; letter-spacing: -.03em; margin: 6px 0 14px; text-wrap: balance; }
+.post.lead .post-excerpt { font-size: 1.1rem; }
+.post.lead .post-more { display: inline-flex; align-self: flex-start; margin-top: 24px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.post:hover .post-title { color: var(--accent); }
+.post-all { margin: 44px 0 0; text-align: center; }
+.post-all .btn { min-height: 50px; padding-inline: 26px; }
+.post-all .btn[hidden] { display: none; }
+
+@media (max-width: 860px) {
+  .phead-me .phead-in { min-height: 0; flex-direction: column; align-items: flex-start; padding-bottom: 0; }
+  .phead-me .phead-text { max-width: none; }
+  .phead-me { background: radial-gradient(ellipse 80% 50% at 50% 72%, #666a73 0%, #2e3139 50%, rgba(17, 19, 24, 0) 100%), var(--dark); }
+  .phead-photo { position: static; align-self: center; margin-top: 28px; height: min(88vw, 420px); }
+  .phead-book { background: radial-gradient(ellipse 80% 40% at 50% 24%, #767b86 0%, #363a44 50%, rgba(17, 19, 24, 0) 100%), var(--dark); }
+  .phead-book .phead-in { grid-template-columns: 1fr; gap: 24px; padding-top: 40px; }
+  .book3d { --w: 190px; --d: 28px; grid-row: 1; }
+}
+@media (max-width: 700px) {
+  .post.lead { grid-template-columns: 1fr; gap: 18px; padding-bottom: 28px; margin-bottom: 0; }
+  /* Everything after the newest: a small picture beside the title, like the homepage. */
+  .plain .post-list:not(.post-list-home) { gap: 0; }
+  .plain .post-list:not(.post-list-home) .post:not(.lead) { flex-direction: row; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .plain .post-list:not(.post-list-home) .post:not(.lead) .post-thumb { flex: none; width: 112px; margin: 0; border-radius: 6px; }
+  .plain .post-list:not(.post-list-home) .post:not(.lead) .post-body { min-width: 0; }
+  .plain .post-list:not(.post-list-home) .post:not(.lead) .post-title { margin: 0; font-size: 1.12rem; }
+  .plain .post-list:not(.post-list-home) .post:not(.lead) :is(.post-excerpt, .post-cover-title) { display: none; }
 }

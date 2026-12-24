@@ -23,12 +23,6 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; animation-timing-function: ease; }
 }
 
-/* Opening on the other pages: the page title rises in. */
-@media (prefers-reduced-motion: no-preference) {
-  .archive-title, .book-title, .reflect-title, .feature-text h1 { animation: titleIn .5s cubic-bezier(.22, 1, .36, 1) backwards; }
-  @keyframes titleIn { from { opacity: 0; transform: translateY(12px); } }
-}
-
 /* Asked for less motion: none anywhere. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

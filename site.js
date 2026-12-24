@@ -59,6 +59,43 @@
   var row = $("video-row");
   if (row) row.innerHTML = V.length ? V.slice(0, 4).map(function (v) { return card(v, true); }).join("") : '<p class="empty">The first videos are on the way.</p>';
 
+  /* Home: "What are you going through?" One tap gives one video and one essay (picks-data.js).
+     Wide screens show the match beside the list, phones open it under the answer tapped. */
+  (function () {
+    var box = $("picks"), P = (window.PICKS || []).map(function (p) {
+      return { p: p, v: V.filter(function (v) { return v.src.split("/").pop().replace(/\.mp4$/, "") === p.video; })[0] };
+    }).filter(function (o) { return o.v; });
+    if (!box || !P.length) return;
+    box.innerHTML = P.map(function (o, i) { return '<button type="button" class="pick" aria-pressed="false" data-pick="' + i + '">' + esc(o.p.say) + "</button>"; }).join("");
+    box.classList.add("ready");
+    var out = d.createElement("div");
+    out.className = "pick-out"; out.setAttribute("role", "region"); out.setAttribute("aria-label", "Picked for you");
+    var said = d.createElement("p");
+    said.className = "sr-only"; said.setAttribute("aria-live", "polite");
+    box.parentNode.insertBefore(said, box.nextSibling);
+    function choose(b, tapped) {
+      var o = P[+b.getAttribute("data-pick")], p = o.p, was = b.getBoundingClientRect().top;
+      Array.prototype.forEach.call(box.querySelectorAll(".pick"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      out.innerHTML = '<div class="pick-watch"><p class="label">Watch</p>' + thumb(o.v) + "</div>" +
+        '<a class="pick-read" href="https://bccody.substack.com/p/' + esc(p.essay) + '?utm_source=blakecody.com&amp;utm_medium=referral&amp;utm_campaign=home-picks" target="_blank" rel="noopener" data-track="pick-essay-' + esc(p.essay) + '">' +
+        '<p class="label">Then read</p><img src="' + esc(p.image) + '" alt="" width="480" height="270" loading="lazy" decoding="async" /><b>' + esc(p.title) + "</b><span>" + esc(p.line) + '</span><em>Read the essay</em></a>';
+      out.classList.remove("in"); void out.offsetWidth; out.classList.add("in");
+      if (!tapped) { box.appendChild(out); return; }
+      /* On phones the match opens under the answer. If that shifts the answer, keep it where the thumb is. */
+      b.parentNode.insertBefore(out, b.nextSibling);
+      var moved = b.getBoundingClientRect().top - was;
+      if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+      said.textContent = "Picked for you: the video " + o.v.title + ", and the essay " + p.title + ".";
+      track("pick-" + p.say.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-"));
+    }
+    out.addEventListener("error", function (e) { if (e.target.tagName === "IMG" && e.target.closest(".pick-read")) e.target.remove(); }, true);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest(".pick");
+      if (b && b.getAttribute("aria-pressed") !== "true") choose(b, true);
+    });
+    if (window.matchMedia("(min-width: 861px)").matches) choose(box.querySelector(".pick"), false);
+  })();
+
   /* Videos page */
   var grid = $("video-grid"), chips = $("chips"), count = $("video-count"), feat = $("featured"), watch = $("watch-btn");
   var filter = "All";

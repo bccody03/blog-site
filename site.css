@@ -85,6 +85,39 @@ a { color: inherit; }
 .rows.talks > * { justify-content: flex-start; }
 .rows.talks span { color: var(--muted); }
 
+/* "What are you going through?" */
+.picks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: clamp(32px, 5vw, 72px); align-items: stretch; min-height: 440px; }
+.picks:not(.ready) { display: block; }
+.pick { grid-column: 1; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--dark); font: 800 clamp(20px, 1.9vw, 25px)/1.2 var(--font); letter-spacing: -.02em; text-align: left; cursor: pointer; transition: color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
+.pick:first-child { border-top: 1px solid var(--line); }
+.pick::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 6px 0 auto; border: solid currentColor; border-width: 3px 3px 0 0; transform: rotate(45deg); opacity: .35; transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+.pick[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.pick[aria-pressed="true"]::after { opacity: 1; }
+@media (hover: hover) { .pick:hover { color: var(--accent); } .pick:hover::after { opacity: 1; transform: translateX(4px) rotate(45deg); } }
+.pick-out { grid-column: 2; grid-row: 1 / span 12; align-self: center; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.pick-out .label { margin-bottom: 12px; }
+.pick-read { display: flex; flex-direction: column; text-decoration: none; }
+.pick-read img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 16px; border-radius: 10px; background: var(--line); filter: grayscale(1); transition: filter .3s ease; }
+.pick-read b { font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; transition: color var(--dur-base) var(--ease-out); }
+.pick-read span { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.pick-read em { align-self: flex-start; margin-top: 16px; padding-bottom: 3px; border-bottom: 2px solid var(--accent); font-size: 13px; font-weight: 800; font-style: normal; letter-spacing: .12em; text-transform: uppercase; }
+@media (hover: hover) { .pick-read:hover b { color: var(--accent); } .pick-read:hover img { filter: none; } }
+.pick-read:focus-visible img { filter: none; }
+.pick-help { margin: 0; text-align: center; font-size: 15px; color: var(--muted); }
+.pick-help a { font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .pick-out.in > * { animation: rise .45s var(--ease-out) backwards; }
+  .pick-out.in > :last-child { animation-delay: .07s; }
+}
+@media (max-width: 860px) {
+  .picks { grid-template-columns: minmax(0, 1fr); min-height: 384px; }
+  .pick-out { grid-column: 1; grid-row: auto; padding: 22px 0 26px; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); border-bottom: 1px solid var(--line); }
+  .pick::after { transform: rotate(135deg); }
+  .pick[aria-pressed="true"]::after { transform: rotate(-45deg); }
+  .pick-read b { font-size: 18px; }
+  .pick-read span { font-size: 15px; }
+}
+
 /* Book band */
 .book { max-width: 900px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .label { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
