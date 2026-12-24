@@ -254,6 +254,18 @@
   /* Home: the three newest essays. The page ships with the latest three written in;
      if Substack has newer ones, the titles and links are updated in place. */
   var rows = $("home-essays");
+  function setPic(a, src) {
+    var im = a.querySelector(".pic");
+    if (!src) { if (im) im.remove(); return; }
+    if (!im) {
+      im = new Image();
+      im.className = "pic"; im.alt = ""; im.loading = "lazy";
+      a.insertBefore(im, a.firstChild);
+    }
+    im.src = src;
+  }
+  /* A picture that won't load simply goes; the title stands on its own. */
+  if (rows) rows.addEventListener("error", function (e) { if (e.target.className === "pic") e.target.remove(); }, true);
   if (rows && typeof loadEssays === "function") {
     loadEssays().then(function (posts) {
       var links = rows.querySelectorAll("a");
@@ -262,6 +274,7 @@
         if (essayKey(a.href) === essayKey(posts[i].link)) return;
         a.href = withUtm(posts[i].link, "home-essays");
         a.querySelector("b").textContent = plainText(posts[i].title);
+        setPic(a, posts[i].image);
       });
     }).catch(function () { track("feed-error"); });
   }
@@ -291,11 +304,138 @@
     /* Each section fades in once, 0.3s. */
     onArrive(d.querySelectorAll(".fade"), function (el) { el.classList.add("wait"); }, function (el) { el.classList.remove("wait"); });
     /* Its heading fills in from grey. */
-    onArrive(d.querySelectorAll(".fade h2"), function (h) { h.classList.add("fill"); }, function (h) {
+    onArrive(d.querySelectorAll(".fade h2:not(#book-h)"), function (h) { h.classList.add("fill"); }, function (h) {
       h.classList.add("go");
       setTimeout(function () { h.classList.remove("fill", "go"); }, 850);
     });
   }
+
+  /* ALIGNED on Home: the letters sit crooked and grey, then straighten into the word as it
+     scrolls up the screen. Once straight it goes back to being an ordinary heading. */
+  (function () {
+    var h = $("book-h");
+    if (!h || reduce || !h.animate || h.getBoundingClientRect().top < window.innerHeight) return;
+    var word = h.textContent;
+    /* Per letter, in ems and degrees: across, down, tilt. */
+    var mess = [[-.34, .1, -24], [-.12, -.3, 17], [.06, .14, -36], [-.04, -.24, 26], [.1, .13, -15], [.16, -.32, 21], [.36, .06, -29]];
+    var spans = [], p = 0, goal = 0, raf = 0, done = false, em = 0;
+    function build() {
+      if (done) return;
+      h.textContent = word;
+      /* Where each letter sits in the finished word, so there is no nudge at the end. */
+      var r = d.createRange(), text = h.firstChild, home = [], i;
+      for (i = 0; i < word.length; i++) { r.setStart(text, i); r.setEnd(text, i + 1); home.push(r.getBoundingClientRect().left); }
+      em = parseFloat(getComputedStyle(h).fontSize);
+      h.innerHTML = '<span class="sr-only">' + esc(word) + '</span><span class="ltrs" aria-hidden="true">' + word.split("").map(function (c) { return "<i>" + esc(c) + "</i>"; }).join("") + "</span>";
+      spans = Array.prototype.map.call(h.querySelectorAll("i"), function (el, n) { return { el: el, fix: home[n] - el.getBoundingClientRect().left, m: mess[n % mess.length] }; });
+      draw();
+    }
+    function draw() {
+      spans.forEach(function (s, n) {
+        /* The first letters settle a touch before the last. */
+        var k = Math.min(1, Math.max(0, p * 1.3 - n * .05)), left = Math.pow(1 - k, 2.2);
+        s.el.style.transform = "translate(" + (s.fix + s.m[0] * em * left).toFixed(2) + "px," + (s.m[1] * em * left).toFixed(2) + "px) rotate(" + (s.m[2] * left).toFixed(2) + "deg)";
+        s.el.style.opacity = (.32 + .68 * k).toFixed(3);
+      });
+    }
+    function aim() {
+      var r = h.getBoundingClientRect(), vh = window.innerHeight, mid = r.top + r.height / 2;
+      return Math.min(1, Math.max(0, (vh * .92 - mid) / (vh * .42)));
+    }
+    function step() {
+      p += (goal - p) * .13;
+      if (goal === 1 && p > .997) {
+        done = true; raf = 0;
+        h.textContent = word;
+        window.removeEventListener("resize", build);
+        return;
+      }
+      draw();
+      raf = Math.abs(goal - p) > .002 ? requestAnimationFrame(step) : 0;
+    }
+    scrollFns.push(function () { if (done) return; goal = Math.max(goal, aim()); if (!raf && goal > p) raf = requestAnimationFrame(step); });
+    window.addEventListener("resize", build);
+    build();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(build);
+  })();
+
+  /* Video covers come alive: hover (or tab to) a cover and a few silent seconds play over it.
+     The clip starts on the exact frame of the cover, and loads only when asked for. */
+  if (!reduce && !(navigator.connection && navigator.connection.saveData)) (function () {
+    var on = null, wait = 0, byMouse = false;
+    function stop() {
+      clearTimeout(wait);
+      if (!on) return;
+      var c = on.querySelector(".clip"); on = null;
+      if (!c) return;
+      c.classList.remove("on");
+      setTimeout(function () { c.pause(); c.remove(); }, 320);
+    }
+    function start(b, mouse) {
+      if (b === on) return;
+      stop();
+      byMouse = mouse;
+      var v = V[parseInt(b.getAttribute("data-play"), 10)];
+      if (!v || !v.clip) return;
+      on = b;
+      wait = setTimeout(function () {
+        var c = d.createElement("video");
+        c.className = "clip"; c.muted = true; c.loop = true; c.playsInline = true;
+        c.setAttribute("aria-hidden", "true"); c.tabIndex = -1;
+        c.addEventListener("playing", function () { if (on === b) c.classList.add("on"); });
+        c.src = v.clip;
+        b.insertBefore(c, b.querySelector("img").nextSibling);
+        var q = c.play(); if (q && q.catch) q.catch(function () {});
+      }, 140);
+    }
+    function cover(e) { return e.target.closest && e.target.closest(".vthumb"); }
+    d.addEventListener("pointerover", function (e) { if (e.pointerType !== "mouse") return; var b = cover(e); if (b) start(b, true); else if (on && byMouse) stop(); });
+    d.addEventListener("pointerdown", stop);
+    d.documentElement.addEventListener("pointerleave", stop);
+    d.addEventListener("focusin", function (e) { var b = cover(e); if (b && b.matches(":focus-visible")) start(b, false); });
+    d.addEventListener("focusout", function (e) { if (cover(e)) stop(); });
+  })();
+
+  /* Essay pictures on Home: the cover floats beside the mouse, clear of the title being read.
+     Mouse and trackpad only; phones show a small picture in the row instead. */
+  if (rows && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) (function () {
+    var box = d.createElement("div"), now = null, x = 0, y = 0, tx = 0, ty = 0, raf = 0, W = 300, H = 169;
+    box.className = "ess-float"; box.setAttribute("aria-hidden", "true");
+    d.body.appendChild(box);
+    function aim(a, cx, cy) {
+      var r = d.createRange(); r.selectNodeContents(a.querySelector("b"));
+      var clear = r.getBoundingClientRect().right + 28, max = window.innerWidth - W - 20;
+      tx = Math.min(max, Math.max(clear, cx + 26));
+      ty = Math.min(window.innerHeight - H - 12, Math.max(12, cy - H / 2));
+    }
+    function place() { box.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + (reduce ? 0 : Math.max(-5, Math.min(5, (tx - x) * .05))).toFixed(2) + "deg)"; }
+    function step() {
+      x += (tx - x) * .14; y += (ty - y) * .14; place();
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .4 ? requestAnimationFrame(step) : 0;
+    }
+    function hide() { now = null; box.classList.remove("on"); }
+    function show(a) {
+      now = a;
+      var pic = a.querySelector(".pic");
+      if (!pic) { box.classList.remove("on"); return; }
+      Array.prototype.forEach.call(box.children, function (o) { o.classList.remove("on"); });
+      var im = Array.prototype.filter.call(box.children, function (o) { return o.src === pic.src; })[0];
+      if (!im) { im = new Image(); im.alt = ""; im.src = pic.src; box.appendChild(im); }
+      var go = function () { if (now !== a) return; im.classList.add("on"); box.classList.add("on"); };
+      if (im.complete && im.naturalWidth) { void im.offsetWidth; go(); } else { box.classList.remove("on"); im.onload = go; }
+    }
+    rows.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var a = e.target.closest("a"); if (!a) return;
+      var fresh = !now;
+      aim(a, e.clientX, e.clientY);
+      if (fresh || reduce) { x = tx; y = ty; place(); }
+      if (a !== now) show(a);
+      if (!raf && !reduce) raf = requestAnimationFrame(step);
+    });
+    rows.addEventListener("pointerleave", hide);
+    window.addEventListener("scroll", function () { if (now) hide(); }, { passive: true });
+  })();
 
   /* Cursor light: a soft circle that trails the mouse. Mouse and trackpad only. */
   function follow(area, target, on) {
@@ -310,7 +450,7 @@
     area.addEventListener("pointermove", function (e) {
       if (e.pointerType === "touch") return;
       aim(e);
-      if (!inside) { if (target.classList.contains("fill")) return; inside = true; x = tx; y = ty; target.classList.add(on); }
+      if (!inside) { if (target.classList.contains("fill") || target.querySelector(".ltrs")) return; inside = true; x = tx; y = ty; target.classList.add(on); }
       if (!raf) raf = requestAnimationFrame(step);
     });
     area.addEventListener("pointerleave", function () { inside = false; target.classList.remove(on); });
