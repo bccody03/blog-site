@@ -57,10 +57,10 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=63" />
-  <link rel="stylesheet" href="shared.css?v=63" />
-  <script src="feed.js?v=63" defer></script>
-  <script src="app.js?v=63" defer></script>
+  <link rel="stylesheet" href="styles.css?v=64" />
+  <link rel="stylesheet" href="shared.css?v=64" />
+  <script src="feed.js?v=64" defer></script>
+  <script src="app.js?v=64" defer></script>
   <script data-goatcounter="https://bccody03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="plain">
@@ -107,9 +107,9 @@
         </div>
 
         <div class="talks">
-          <div class="talk"><span class="talk-num">01</span><h2>Before You Say It Back</h2><p>Why we react worst when we're hungry, tired or lonely, and how to catch it before it costs you.</p></div>
-          <div class="talk"><span class="talk-num">02</span><h2>I Said I Let Go</h2><p>The gap between what we say we've accepted and what our actions show, and how to close it.</p></div>
-          <div class="talk"><span class="talk-num">03</span><h2>Aligned</h2><p>Lead with love, live with intention: building a life that matches who you say you are.</p></div>
+          <div class="talk" data-talk="Before You Say It Back"><span class="talk-num">01</span><h2>Before You Say It Back</h2><p>Why we react worst when we're hungry, tired or lonely, and how to catch it before it costs you.</p><a class="talk-ask" href="#invite">Ask for this talk<span class="sr-only">: Before You Say It Back</span></a></div>
+          <div class="talk" data-talk="I Said I Let Go"><span class="talk-num">02</span><h2>I Said I Let Go</h2><p>The gap between what we say we've accepted and what our actions show, and how to close it.</p><a class="talk-ask" href="#invite">Ask for this talk<span class="sr-only">: I Said I Let Go</span></a></div>
+          <div class="talk" data-talk="Aligned"><span class="talk-num">03</span><h2>Aligned</h2><p>Lead with love, live with intention: building a life that matches who you say you are.</p><a class="talk-ask" href="#invite">Ask for this talk<span class="sr-only">: Aligned</span></a></div>
         </div>
 
         <!-- Video slot: stays hidden until there's a real clip. Remove `hidden`
@@ -123,6 +123,14 @@
           <form class="invite-form" id="invite-form">
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
             <h2 class="reflect-prompt">Invite me to speak</h2>
+            <p class="invite-which" id="invite-which">Which talk?</p>
+            <div class="reflect-cats" id="invite-talks" role="group" aria-labelledby="invite-which">
+              <button type="button" class="cat" data-cat="Before You Say It Back" aria-pressed="false">Before You Say It Back</button>
+              <button type="button" class="cat" data-cat="I Said I Let Go" aria-pressed="false">I Said I Let Go</button>
+              <button type="button" class="cat" data-cat="Aligned" aria-pressed="false">Aligned</button>
+              <button type="button" class="cat" data-cat="Not sure yet" aria-pressed="false">Not sure yet</button>
+            </div>
+            <input type="hidden" id="invite-talk" name="talk" value="" />
             <div class="reflect-row">
               <label class="sr-only" for="invite-name">Your name</label>
               <input type="text" id="invite-name" name="name" placeholder="Your name" autocomplete="name" required />
@@ -136,7 +144,7 @@
               <input type="text" id="invite-date" name="event_date" placeholder="Event date (or a rough time frame)" />
             </div>
             <label class="sr-only" for="invite-message">Tell me about the event</label>
-            <textarea id="invite-message" name="message" rows="5" placeholder="Tell me about your group, what you're hoping people take away, and which talk caught your eye." required></textarea>
+            <textarea id="invite-message" name="message" rows="5" placeholder="Tell me about your group and what you're hoping people take away." required></textarea>
             <button type="submit" class="btn reflect-submit">Send invitation →</button>
             <p class="form-error" id="invite-error" role="alert" hidden></p>
             <p class="invite-note">I read every message myself and reply by email. <a href="privacy.html#the-three-forms">What I do with your message</a>.</p>

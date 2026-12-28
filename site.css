@@ -211,6 +211,30 @@ dialog.lb[open] { display: flex; align-items: center; justify-content: center; }
 .lb-stage { position: relative; width: min(320px, 78vw); max-height: 78dvh; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; text-align: center; }
 .lb-stage video, .lb-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
 .lb-stage .soon { padding: 24px; color: var(--soft); font-weight: 600; }
+.lb-stage { touch-action: pinch-zoom; }
+.lb-stage.settle { transition: transform .28s var(--ease-out); }
+/* What shows when a video ends. */
+.lb-end { position: absolute; inset: 0; z-index: 2; padding: 24px 22px; display: flex; flex-direction: column; justify-content: center; gap: 18px; background: rgba(17, 19, 24, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-align: left; }
+.lb-end p { margin: 0; text-wrap: pretty; color: var(--soft); font-size: 16px; line-height: 1.5; }
+.lb-end .lb-ask { margin-bottom: 8px; color: var(--light); font-size: 30px; line-height: 1.04; font-weight: 900; letter-spacing: -.03em; text-wrap: balance; }
+.lb-end .news-form { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+.lb-end .news-form input[type="email"], .lb-end .news-form .btn { flex: none; width: 100%; min-height: 48px; }
+.lb-again { display: flex; gap: 8px; }
+.lb-again .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 12px; letter-spacing: .06em; white-space: nowrap; }
+/* The card has its own subscribe and next buttons, so the ones beside the video step aside. */
+.lb-in:has(.lb-end) .lb-side .btn:not(#lb-close) { display: none; }
+@media (max-height: 480px) {
+  .lb-end { padding: 14px 22px; gap: 10px; }
+  .lb-end .lb-ask { margin-bottom: 4px; font-size: 22px; }
+  .lb-end p { font-size: 14px; }
+  .lb-end .news-form input[type="email"], .lb-end .news-form .btn { min-height: 44px; }
+}
+.lb-hint { position: absolute; left: 12px; top: 18px; z-index: 1; margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(17, 19, 24, .78); color: var(--light); font-size: 14px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-end { animation: lbFade .35s ease both; }
+  .lb-hint { animation: hint 4.2s ease both; }
+  @keyframes hint { 0%, 12% { opacity: 0; transform: translateY(8px); } 22%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+}
 .lb-side { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .lb-side .label { color: var(--accent-tint); }
 .lb-title { margin: 0; font-size: 30px; line-height: 1.08; letter-spacing: -.02em; font-weight: 900; }
@@ -227,9 +251,9 @@ html.lb-open { overflow: hidden; }
   @keyframes lbIn { from { opacity: 0; transform: scale(.96); } }
   @keyframes lbFadeOut { to { opacity: 0; } }
   @keyframes lbOut { to { opacity: 0; transform: scale(.96); } }
-  /* Next video: the current one slips 12px left as the next arrives from 12px right. */
-  .lb-in.swap-out .lb-stage, .lb-in.swap-out .lb-title, .lb-in.swap-out .lb-side .label { opacity: 0; transform: translateX(-12px); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
-  .lb-in.swap-pre .lb-stage, .lb-in.swap-pre .lb-title, .lb-in.swap-pre .lb-side .label { opacity: 0; transform: translateX(12px); }
+  /* Next video: the current one leaves by --ox/--oy (set in site.js), the next arrives from the other side. */
+  .lb-in.swap-out .lb-stage, .lb-in.swap-out .lb-title, .lb-in.swap-out .lb-side .label { opacity: 0; transform: translate(var(--ox, 0px), var(--oy, 0px)); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+  .lb-in.swap-pre .lb-stage, .lb-in.swap-pre .lb-title, .lb-in.swap-pre .lb-side .label { opacity: 0; transform: translate(calc(var(--ox, 0px) * -1), calc(var(--oy, 0px) * -1)); }
   .lb-in.swap-in .lb-stage, .lb-in.swap-in .lb-title, .lb-in.swap-in .lb-side .label { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 }
 
@@ -273,11 +297,27 @@ html.lb-open { overflow: hidden; }
   .feature .vthumb, #featured { flex-basis: 250px; }
 }
 @media (max-width: 760px) {
-  dialog.lb { padding: 16px; }
-  .lb-in { gap: 16px; }
-  .lb-stage { width: auto; height: 54dvh; max-height: 54dvh; }
+  /* Nearly the whole screen is the video, like the apps people know. */
+  dialog.lb { padding: 12px 12px 14px; }
+  .lb-in { gap: 12px; }
+  .lb-stage { width: auto; max-width: 100%; height: calc(100dvh - 176px); max-height: calc((100vw - 24px) * 16 / 9); }
+  /* Kept in place but hidden, so the video doesn't move when the card appears. */
+  .lb-in:has(.lb-end) .lb-side .btn:not(#lb-close) { display: inline-flex; visibility: hidden; }
+  /* Close is an X in the corner. The word stays for screen readers. */
+  #lb-close { position: fixed; top: 20px; right: 20px; z-index: 3; flex: none; width: 44px; min-width: 0; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(17, 19, 24, .78); font-size: 0; }
+  #lb-close::before { content: "\00d7"; font-size: 28px; font-weight: 400; line-height: 1; letter-spacing: 0; }
   .lb-side { flex: 1 1 100%; gap: 10px; flex-direction: row; flex-wrap: wrap; }
   .lb-side .label, .lb-title { flex: 1 1 100%; }
   .lb-title { font-size: 22px; }
   .lb-side .btn { flex: 1 1 auto; min-height: 44px; padding: 0 14px; font-size: 12px; }
+}
+
+/* Small phones: both player buttons stay on one line. */
+@media (max-width: 380px) {
+  .lb-side .btn:not(#lb-close) { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-size: 11px; letter-spacing: .03em; white-space: nowrap; }
+  .lb-end { padding: 16px 12px; gap: 14px; }
+  .lb-end .lb-ask { padding-right: 24px; font-size: 26px; }
+  .lb-end .news-form input[type="email"] { padding: 0 12px; }
+  .lb-again { gap: 6px; }
+  .lb-again .btn { padding: 0 2px; font-size: 11px; letter-spacing: 0; }
 }

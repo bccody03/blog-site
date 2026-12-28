@@ -154,6 +154,16 @@ body {
 .talk-num { font-family: var(--serif); color: #ff8f96; font-size: 0.94rem; }
 .talk h2, .talk h3 { font-family: var(--serif); font-size: 1.375rem; font-weight: 600; line-height: 1.2; margin: 0; color: #fff; }
 .talk p { color: var(--on-navy); font-size: 0.94rem; margin: 0; }
+/* The whole card is the link: it picks this talk in the form below. */
+.talk { position: relative; transition: box-shadow .2s ease, transform .2s ease; }
+.talk-ask { align-self: flex-start; margin-top: auto; padding: 10px 0 3px; border-bottom: 2px solid #4D6BFF; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+.talk-ask::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.talk.picked { box-shadow: 0 0 0 3px #4D6BFF; }
+@media (hover: hover) { .talk:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px #4D6BFF; } }
+#invite { scroll-margin-top: 24px; }
+@media (max-width: 760px) { #invite { scroll-margin-top: 48px; } }
+.invite-which { margin: 0 0 10px; font-size: .95rem; font-weight: 600; color: var(--ink-soft); }
+.invite-form .reflect-prompt { margin-bottom: 14px; }
 
 /* Book + Reflect: two side-by-side panels */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }

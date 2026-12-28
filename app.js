@@ -198,26 +198,33 @@ const reflectThanks = document.getElementById("reflect-thanks");
 const reflectCats = document.getElementById("reflect-cats");
 const reflectCatInput = document.getElementById("reflect-cat");
 
-// Topic chips, click to pick (or unpick) a category.
-if (reflectCats) {
-  reflectCats.addEventListener("click", (e) => {
-    const chip = e.target.closest(".cat");
-    if (!chip) return;
-    const isActive = chip.classList.contains("active");
-    reflectCats.querySelectorAll(".cat").forEach((c) => {
-      c.classList.remove("active");
-      c.setAttribute("aria-pressed", "false");
+// One choice from a row of chips, kept in a hidden field. Tap again to undo.
+function chipRow(box, input, onPick) {
+  if (!box || !input) return null;
+  const pick = (value) => {
+    input.value = value;
+    box.querySelectorAll(".cat").forEach((c) => {
+      const on = !!value && c.dataset.cat === value;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
     });
-    if (!isActive) {
-      chip.classList.add("active");
-      chip.setAttribute("aria-pressed", "true");
-      reflectCatInput.value = chip.dataset.cat;
-      track("reflect-topic-" + chip.dataset.cat, "Topic chosen");
-    } else {
-      reflectCatInput.value = "";
-    }
+    if (onPick) onPick(value);
+  };
+  box.addEventListener("click", (e) => {
+    const chip = e.target.closest(".cat");
+    if (chip) pick(chip.classList.contains("active") ? "" : chip.dataset.cat);
   });
+  return pick;
 }
+chipRow(reflectCats, reflectCatInput, (v) => { if (v) track("reflect-topic-" + v, "Topic chosen"); });
+
+// Speaking: "Ask for this talk" on a card picks that talk in the form it jumps to.
+const talkCards = [...document.querySelectorAll(".talk[data-talk]")];
+const pickTalk = chipRow(document.getElementById("invite-talks"), document.getElementById("invite-talk"), (v) => {
+  talkCards.forEach((c) => c.classList.toggle("picked", c.dataset.talk === v));
+  if (v) track("speaking-talk-" + v.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "Talk chosen");
+});
+if (pickTalk) talkCards.forEach((c) => c.querySelector(".talk-ask").addEventListener("click", () => pickTalk(c.dataset.talk)));
 
 // Attempts, not just completions: fires once on the first keystroke, so
 // reflect-start vs reflect-submit-* shows how many people abandon the form.
@@ -296,8 +303,9 @@ if (inviteForm) {
     btn.textContent = "Sending…";
     const payload = {
       _gotcha: honeypot(inviteForm),
-      _subject: "Speaking invitation from blakecody.com",
+      _subject: "Speaking invitation from blakecody.com" + (val("invite-talk") ? ": " + val("invite-talk") : ""),
       category: "Speaking invitation",
+      talk: val("invite-talk") || "Not picked",
       name: val("invite-name").trim(),
       email: val("invite-email").trim(),
       organization: val("invite-org").trim(),

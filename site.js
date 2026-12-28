@@ -198,14 +198,71 @@
   var lbInner = lb ? lb.querySelector(".lb-in") : null;
   function isFile(src) { return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src); }
   function fill(i) {
-    var v = V[i];
+    var v = V[i], old = stage.querySelector("video");
     cur = i;
     lbTitle.textContent = v.title; lbTopic.textContent = v.topic;
-    if (!v.src) stage.innerHTML = '<p class="soon">This one is uploading. Check back soon.</p>';
-    else if (isFile(v.src)) stage.innerHTML = '<video src="' + esc(v.src) + '"' + ' controls autoplay playsinline preload="metadata"></video>';
-    else stage.innerHTML = '<iframe src="' + esc(v.src) + '" title="' + esc(v.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    unask();
+    if (v.src && isFile(v.src)) {
+      /* The same player is kept from one video to the next: phones only allow sound on one that was tapped. */
+      if (!old) {
+        stage.innerHTML = '<video controls autoplay playsinline preload="metadata"></video>';
+        old = stage.querySelector("video");
+        old.addEventListener("ended", ask);
+        old.addEventListener("play", unask);
+      }
+      old.poster = v.cover || "";
+      old.src = v.src;
+      var p = old.play(); if (p && p.catch) p.catch(function () {});
+    } else stage.innerHTML = v.src
+      ? '<iframe src="' + esc(v.src) + '" title="' + esc(v.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+      : '<p class="soon">This one is uploading. Check back soon.</p>';
     track("video-play-" + v.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   }
+
+  /* When a video ends: the newsletter, once they have seen what it is about. The form is a
+     copy of the one on the page, so it goes to Substack the same way. */
+  var signedUp = false;
+  function unask() { var c = stage.querySelector(".lb-end"); if (c) c.remove(); }
+  function ask() {
+    var vid = stage.querySelector("video"), form = d.querySelector(".news-band .news-form");
+    if (!vid || !lb.open || stage.querySelector(".lb-end")) return;
+    if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen();
+    else if (vid.webkitDisplayingFullscreen && vid.webkitExitFullscreen) vid.webkitExitFullscreen();
+    var c = d.createElement("div");
+    c.className = "lb-end";
+    c.innerHTML = '<div role="status"><p class="lb-ask">' + (signedUp ? "Thanks for watching." : "Want more like this?") + "</p>" +
+      (signedUp ? "" : "<p>I send one honest essay every week. It's free.</p>") + "</div>" +
+      '<div class="lb-again"><button type="button" class="btn btn-outline" data-end="again">Watch again</button>' +
+      (V.length > 1 ? '<button type="button" class="btn btn-light" data-end="next">Next video</button>' : "") + "</div>";
+    if (form && !signedUp) {
+      var f = form.cloneNode(true), mail = f.querySelector('input[type="email"]');
+      f.setAttribute("data-where", "video-end");
+      f.querySelector('[name="utm_content"]').value = "video-end";
+      f.querySelector("label").htmlFor = mail.id = "end-email";
+      mail.value = "";
+      f.addEventListener("submit", function () {
+        signedUp = true;
+        setTimeout(function () {
+          var t = d.createElement("p");
+          t.className = "lb-done"; t.setAttribute("role", "status");
+          t.textContent = "Almost done. Confirm on the Substack page that just opened.";
+          f.replaceWith(t);
+        }, 1400);
+      });
+      c.insertBefore(f, c.lastChild);
+    }
+    c.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-end]");
+      if (!b) return;
+      if (b.getAttribute("data-end") === "next") { go(1); return; }
+      unask(); vid.currentTime = 0; vid.play(); vid.focus({ preventScroll: true });
+    });
+    var had = d.activeElement;
+    stage.appendChild(c);
+    if (had && had.closest && had.closest(".lb-side") && had.id !== "lb-close") (c.querySelector('[data-end="next"]') || $("lb-close")).focus({ preventScroll: true });
+    track("video-finished");
+  }
+
   function open(i) {
     if (!V[i] || !lb) return;
     if (!lb.open) {
@@ -214,23 +271,77 @@
       fill(i);
       root.classList.add("lb-open");
       if (lb.showModal) lb.showModal(); else lb.setAttribute("open", "");
+      hint();
     } else fill(i);
   }
-  function next() {
+  /* The next (1) or previous (-1) video. On the Videos page it stays inside the topic picked there. */
+  function go(way, swiped) {
     if (swapping || V.length < 2) return;
-    var n = (cur + 1) % V.length;
+    var list = grid ? shown() : V, at = list.indexOf(V[cur]);
+    if (at < 0 || list.length < 2) { list = V; at = cur; }
+    var n = list[(at + way + list.length) % list.length].i;
     if (reduce || !lbInner) { fill(n); return; }
     swapping = true;
-    lbInner.classList.add("swap-out"); /* current one eases out 12px to the left */
+    /* A button slips it 12px sideways; a swipe carries on in the direction of the finger. */
+    lbInner.style.setProperty("--ox", swiped ? "0px" : -12 * way + "px");
+    lbInner.style.setProperty("--oy", swiped ? -36 * way + "vh" : "0px");
+    lbInner.classList.add("swap-out");
+    stage.style.transform = "";
     setTimeout(function () {
       fill(n);
       lbInner.classList.remove("swap-out");
-      lbInner.classList.add("swap-pre"); /* next one waits 12px to the right */
+      lbInner.classList.add("swap-pre"); /* the new one waits on the other side */
       void lbInner.offsetWidth;
       lbInner.classList.remove("swap-pre");
       lbInner.classList.add("swap-in");
       setTimeout(function () { lbInner.classList.remove("swap-in"); swapping = false; }, 360);
     }, 180);
+  }
+
+  /* Phones: swipe up for the next video, down for the one before. The bottom strip is left
+     to the player's own controls. */
+  if (lb) (function () {
+    var y0 = 0, x0 = 0, t0 = 0, dy = 0, on = false, mine = false;
+    lb.addEventListener("touchstart", function (e) {
+      var r = stage.getBoundingClientRect(), t = e.touches[0];
+      on = e.touches.length === 1 && !swapping && V.length > 1 && stage.contains(e.target) && e.target.tagName !== "INPUT" && (stage.querySelector(".lb-end") || t.clientY < r.bottom - 72);
+      mine = false; dy = 0; y0 = t.clientY; x0 = t.clientX; t0 = e.timeStamp;
+    }, { passive: true });
+    lb.addEventListener("touchmove", function (e) {
+      if (!on) return;
+      if (e.touches.length > 1) { on = false; stage.style.transform = ""; return; }
+      dy = e.touches[0].clientY - y0;
+      var dx = Math.abs(e.touches[0].clientX - x0);
+      if (!mine) {
+        if (Math.max(Math.abs(dy), dx) < 10) return;
+        if (dx > Math.abs(dy)) { on = false; return; }
+        mine = true;
+        stage.classList.remove("settle");
+      }
+      if (e.cancelable) e.preventDefault();
+      if (!reduce) stage.style.transform = "translateY(" + (dy * .8).toFixed(1) + "px)";
+    }, { passive: false });
+    function end(e) {
+      if (!on) return;
+      on = false;
+      if (!mine) return;
+      var quick = Math.abs(dy) > 30 && Math.abs(dy) / Math.max(1, e.timeStamp - t0) > .45;
+      if (e.type === "touchend" && (Math.abs(dy) > 90 || quick)) { track("video-swipe"); go(dy < 0 ? 1 : -1, true); return; }
+      stage.classList.add("settle");
+      stage.style.transform = "";
+    }
+    lb.addEventListener("touchend", end);
+    lb.addEventListener("touchcancel", end);
+  })();
+  /* Said once per visit, on touch screens only. */
+  var hinted = false;
+  function hint() {
+    if (hinted || V.length < 2 || !window.matchMedia("(hover: none) and (max-width: 760px)").matches) return;
+    hinted = true;
+    var h = d.createElement("p");
+    h.className = "lb-hint"; h.textContent = "Swipe up for the next one"; h.setAttribute("aria-hidden", "true");
+    stage.appendChild(h);
+    setTimeout(function () { h.remove(); }, 4200);
   }
   function close() {
     if (!lb.open || lb.classList.contains("closing")) return;
@@ -250,7 +361,7 @@
     lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
     $("lb-close").addEventListener("click", close);
     var nx = $("lb-next");
-    if (nx) { if (V.length < 2) nx.hidden = true; nx.addEventListener("click", next); }
+    if (nx) { if (V.length < 2) nx.hidden = true; nx.addEventListener("click", function () { go(1); }); }
     d.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-play]");
       if (b) open(parseInt(b.getAttribute("data-play"), 10));
